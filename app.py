@@ -638,14 +638,41 @@ if page == "Performance Pulse":
         fig.update_xaxes(title="Net Sales (₹)", tickformat=".2s")
         st.plotly_chart(chart_style(fig, 350), use_container_width=True)
     with right:
-        fig = px.bar(
-            category.sort_values("Net_Sales"), x="Net_Sales", y="Category",
-            orientation="h", color="Category", color_discrete_sequence=PALETTE,
-            text="Net_Sales", title="Product Category Sales Contribution"
+        # Plot in ₹ millions so every category is readable on the same scale.
+        # Two-decimal labels retain precision and remain visible for small categories.
+        category_plot = category.sort_values("Net_Sales", ascending=True).copy()
+        category_plot["Net_Sales_M"] = category_plot["Net_Sales"] / 1_000_000
+        category_plot["Sales_Label"] = category_plot["Net_Sales_M"].map(
+            lambda value: f"₹{value:,.2f}M"
         )
-        fig.update_traces(texttemplate="₹%{text:.2s}", textposition="inside",
-                          insidetextanchor="end", cliponaxis=True, showlegend=False)
-        fig.update_xaxes(title="Net Sales (₹)", tickformat=".2s")
+        category_colors = {
+            "Technology": "#2673A6",
+            "Furniture": "#168C83",
+            "Office Supplies": "#D6A84F"
+        }
+        fig = px.bar(
+            category_plot, x="Net_Sales_M", y="Category",
+            orientation="h", color="Category",
+            color_discrete_map=category_colors,
+            text="Sales_Label", title="Product Category Sales Contribution"
+        )
+        max_sales_m = float(category_plot["Net_Sales_M"].max()) if not category_plot.empty else 1
+        fig.update_traces(
+            texttemplate="%{text}", textposition="outside",
+            cliponaxis=False, showlegend=False,
+            textfont=dict(size=12, color=INK)
+        )
+        fig.update_xaxes(
+            title="Net Sales (₹ millions)",
+            tickformat=",.2f", ticksuffix="M",
+            range=[0, max_sales_m * 1.22],
+            showgrid=True, gridcolor="#E6EDF3", zeroline=False
+        )
+        fig.update_yaxes(title="Product category", automargin=True)
+        fig.update_layout(
+            margin=dict(l=20, r=55, t=78, b=62),
+            bargap=0.38
+        )
         st.plotly_chart(chart_style(fig, 350), use_container_width=True)
 
     st.header("Management Insights")
