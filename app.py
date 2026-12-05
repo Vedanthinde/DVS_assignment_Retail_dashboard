@@ -37,102 +37,118 @@ st.set_page_config(
 
 # ----------------------------- THEME -----------------------------
 
-# Evergreen & Warm Sand: forest-green navigation, warm-ivory canvas and balanced retail chart accents.
-INK = "#26332F"
-INK_DARK = "#183B35"
-FOREST = "#183B35"
-TEAL = "#26796B"
-MINT = "#8CB7A8"
-SAND = "#D5A65A"
-SAGE = "#8CB7A8"
-GOLD = "#D5A65A"
-BLUE = FOREST
-GREEN = SAGE
-RED = "#C65B55"
-PURPLE = "#7D9A91"
-PALETTE = ["#26796B", "#D5A65A", "#183B35", "#8CB7A8", "#7D9A91", "#C65B55"]
+# Obsidian & Champagne: executive, understated and presentation-friendly.
+INK = "#25272B"
+INK_DARK = "#202329"
+OBSIDIAN = "#202329"
+SLATE = "#46505C"
+CHAMPAGNE = "#C6A46A"
+GOLD = CHAMPAGNE
+BLUE = "#667F98"       # slate blue for sales
+GREEN = "#829889"      # muted sage for profit
+RED = "#C8796E"        # restrained terracotta for losses
+PURPLE = "#8D8798"     # muted stone-lilac for secondary series
+PALETTE = [BLUE, GREEN, CHAMPAGNE, PURPLE, RED, "#A8B0B7"]
 
 PROFIT_SCALE = [
-    [0.0, "#C65B55"],
-    [0.5, "#F5F3ED"],
-    [1.0, "#26796B"]
+    [0.0, "#C8796E"],
+    [0.5, "#F3F0E9"],
+    [1.0, "#829889"]
 ]
 SEQUENTIAL_SCALE = [
-    [0.0, "#F5F3ED"],
-    [0.5, "#8CB7A8"],
-    [1.0, "#26796B"]
+    [0.0, "#F3F0E9"],
+    [0.5, "#C9C2B5"],
+    [1.0, "#46505C"]
 ]
 
 st.markdown(
     """
     <style>
     :root {
-        --page-bg: #F5F3ED;
+        --page-bg: #F3F0E9;
         --surface: #FFFFFF;
-        --ink: #26332F;
-        --muted: #6F7B75;
-        --line: #E1E5DF;
-        --accent: #26796B;
-        --accent-2: #3D8B7D;
+        --ink: #25272B;
+        --muted: #74777C;
+        --line: #E5E1D8;
+        --accent: #C6A46A;
     }
     .stApp, [data-testid="stAppViewContainer"] {
-        background: #F5F3ED;
-        color: #26332F;
+        background: #F3F0E9;
+        color: #25272B;
     }
     .main .block-container {
         width: 100%; max-width: 1680px;
-        padding: 1.45rem 2.15rem 3.2rem 2.15rem;
+        padding: 1.5rem 2.2rem 3.3rem 2.2rem;
         overflow: visible;
     }
-    [data-testid="stSidebar"] { background: #183B35; border-right: 1px solid #244B43; }
-    [data-testid="stSidebar"] > div:first-child {
-        background: #183B35; height: 100vh; overflow-y: auto !important;
-        overflow-x: hidden !important; scrollbar-width: thin;
-        scrollbar-color: #D5A65A #244B43;
+    [data-testid="stSidebar"] {
+        background: #202329;
+        border-right: 1px solid #3A3D42;
     }
-    [data-testid="stSidebar"] * { color: #FFF9F5; }
-    [data-testid="stSidebar"] [data-baseweb="select"] * { color: #26332F; }
+    [data-testid="stSidebar"] > div:first-child {
+        background: #202329; height: 100vh;
+        overflow-y: auto !important; overflow-x: hidden !important;
+        scrollbar-width: thin; scrollbar-color: #C6A46A #34383E;
+    }
+    [data-testid="stSidebar"] * { color: #F7F4EE; }
+    [data-testid="stSidebar"] [data-baseweb="select"] * { color: #25272B; }
     [data-testid="stSidebar"] [data-testid="stFileUploader"] {
-        background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.18);
+        background: rgba(255,255,255,0.055);
+        border: 1px solid rgba(255,255,255,0.16);
         border-radius: 12px; padding: 9px;
     }
     [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
-    [data-testid="stSidebar"] label { color: #DCE9E2; }
+    [data-testid="stSidebar"] label { color: #D9D7D1; }
     [data-testid="stSidebar"] [role="radiogroup"] label {
         border-radius: 9px; padding: 6px 8px; margin: 2px 0;
     }
-    [data-testid="stSidebar"] [role="radiogroup"] label:hover { background: rgba(232,201,181,0.15); }
+    [data-testid="stSidebar"] [role="radiogroup"] label:hover {
+        background: rgba(198,164,106,0.15);
+    }
     html, body, [data-testid="stAppViewContainer"] {
-        scrollbar-width: thin; scrollbar-color: #C7D0C8 #EAEDE7; scroll-behavior: smooth;
+        scrollbar-width: thin; scrollbar-color: #A99B83 #E5E1D8;
+        scroll-behavior: smooth;
     }
     ::-webkit-scrollbar { width: 13px; height: 13px; }
-    ::-webkit-scrollbar-track { background: #EAEDE7; border-radius: 10px; }
-    ::-webkit-scrollbar-thumb { background: #C7D0C8; border: 3px solid #EAEDE7; border-radius: 10px; }
-    ::-webkit-scrollbar-thumb:hover { background: #3D8B7D; }
-    [data-testid="stSidebar"] ::-webkit-scrollbar-track { background: #244B43; }
-    [data-testid="stSidebar"] ::-webkit-scrollbar-thumb { background: #D5A65A; border: 3px solid #244B43; border-radius: 10px; }
-    h1, h2, h3, h4 { color: #26332F; letter-spacing: -0.025em; }
+    ::-webkit-scrollbar-track { background: #E5E1D8; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb {
+        background: #A99B83; border: 3px solid #E5E1D8;
+        border-radius: 10px; min-height: 38px;
+    }
+    ::-webkit-scrollbar-thumb:hover { background: #C6A46A; }
+    [data-testid="stSidebar"] ::-webkit-scrollbar-track { background: #34383E; }
+    [data-testid="stSidebar"] ::-webkit-scrollbar-thumb {
+        background: #C6A46A; border: 3px solid #34383E; border-radius: 10px;
+    }
+    h1, h2, h3, h4 { color: #25272B; letter-spacing: -0.025em; }
     h1 { font-weight: 780 !important; }
     h2, h3 { font-weight: 700 !important; }
-    p, li { color: #46544D; line-height: 1.6; }
-    [data-testid="stCaptionContainer"] { color: #897A7D; font-size: 0.88rem; }
+    p, li { color: #51545A; line-height: 1.6; }
+    [data-testid="stCaptionContainer"] { color: #74777C; font-size: 0.88rem; }
     [data-testid="stMetric"] {
-        background: #FFFFFF; border: 1px solid #E1E5DF; border-top: 4px solid #3D8B7D;
-        border-radius: 15px; padding: 17px 19px; box-shadow: 0 7px 22px rgba(24,59,53,0.055);
+        background: #FFFFFF; border: 1px solid #E5E1D8;
+        border-top: 4px solid #C6A46A; border-radius: 15px;
+        padding: 17px 19px; box-shadow: 0 7px 22px rgba(32,35,41,0.055);
         min-height: 112px;
     }
-    [data-testid="stMetricLabel"] { color: #6F7B75; font-weight: 650; }
-    [data-testid="stMetricValue"] { color: #26332F; font-weight: 780; }
+    [data-testid="stMetricLabel"] { color: #74777C; font-weight: 650; }
+    [data-testid="stMetricValue"] { color: #25272B; font-weight: 780; }
     div[data-testid="stPlotlyChart"] {
-        background: #FFFFFF; border: 1px solid #E1E5DF; border-radius: 15px;
-        padding: 9px; box-shadow: 0 6px 20px rgba(24,59,53,0.045); max-width: 100%;
+        background: #FFFFFF; border: 1px solid #E5E1D8;
+        border-radius: 15px; padding: 10px;
+        box-shadow: 0 6px 20px rgba(32,35,41,0.045); max-width: 100%;
     }
     [data-testid="stDataFrame"], [data-testid="stTable"] {
-        border: 1px solid #E1E5DF; border-radius: 12px; max-width: 100%; background: #FFFFFF;
+        border: 1px solid #E5E1D8; border-radius: 12px;
+        max-width: 100%; background: #FFFFFF;
     }
-    hr { border-color: #E1E5DF; margin: 1.45rem 0; }
-    button[kind="secondary"], .stDownloadButton button { border-radius: 10px; border: 1px solid #CDD7D0; }
-    .stButton button[kind="primary"] { background: #26796B; border-color: #26796B; }
+    hr { border-color: #E5E1D8; margin: 1.45rem 0; }
+    button[kind="secondary"], .stDownloadButton button {
+        border-radius: 10px; border: 1px solid #D8D1C4;
+    }
+    .stButton button[kind="primary"] {
+        background: #46505C; border-color: #46505C;
+    }
     [data-testid="stHorizontalBlock"], [data-testid="column"] { min-width: 0; }
     [data-testid="stAlert"] { border-radius: 12px; }
     </style>
@@ -227,13 +243,13 @@ def prepare_data(raw):
 st.sidebar.markdown(
     f"""
     <div style="padding:12px 0 10px 0;">
-      <div style="font-size:11px;letter-spacing:2px;font-weight:800;color:#D5A65A;">
+      <div style="font-size:11px;letter-spacing:2px;font-weight:800;color:#C6A46A;">
         BITS DIGITAL · 2026
       </div>
       <h1 style="color:#FFF9F5;font-size:27px;margin:5px 0 2px 0;">RetailScope</h1>
       <p style="color:#DCE9E2;font-size:13px;margin:0;">Performance &amp; Decision Analytics</p>
       <p style="color:#DCE9E2;font-size:11px;margin:5px 0 0 0;">Developed by Vedant Hinde</p>
-      <div style="height:3px;background:linear-gradient(90deg,#26796B,#D5A65A,#8CB7A8);
+      <div style="height:3px;background:linear-gradient(90deg,#C6A46A,#829889,#667F98);
       border-radius:5px;margin-top:16px;"></div>
     </div>
     """,
@@ -283,53 +299,51 @@ def money(value):
         return f"₹{value / 10_000_000:,.2f} Cr"
     if abs(value) >= 100_000:
         return f"₹{value / 100_000:,.2f} L"
-    return f"₹{value:,.0f}"
+    return f"₹{value:,.2f}"
 
 def pct(value):
     return f"{value:.2f}%" if pd.notna(value) else "N/A"
 
 def chart_style(fig, height=365):
-    """Consistent chart layout with clear title/legend separation and readable axes."""
+    """Apply the Obsidian & Champagne visual system to every chart."""
     fig.update_layout(
         template="plotly_white",
         height=height,
-        font=dict(family="Aptos, Arial, sans-serif", size=12, color="#46544D"),
+        font=dict(family="Aptos, Arial, sans-serif", size=12, color="#51545A"),
         title=dict(
             x=0.035, y=0.985, xanchor="left", yanchor="top",
-            font=dict(size=16, color="#26332F")
+            font=dict(size=16, color="#25272B")
         ),
-        margin=dict(l=72, r=42, t=96, b=72),
+        margin=dict(l=76, r=52, t=100, b=76),
         legend=dict(
-            orientation="h", yanchor="bottom", y=1.045, x=0.025,
-            title_text="", bgcolor="rgba(245,243,237,0.96)",
-            borderwidth=0, font=dict(size=11, color="#6F7B75"),
-            itemwidth=70
+            orientation="h", yanchor="bottom", y=1.035, x=0.025,
+            title_text="", bgcolor="rgba(243,240,233,0.92)",
+            borderwidth=0, font=dict(size=11, color="#74777C"),
+            itemwidth=75
         ),
         colorway=PALETTE,
         hoverlabel=dict(
-            bgcolor="#26332F", bordercolor="#3D8B7D",
+            bgcolor="#25272B", bordercolor="#C6A46A",
             font=dict(color="#FFFFFF", size=12)
         ),
         paper_bgcolor="#FFFFFF",
         plot_bgcolor="#FFFFFF",
-        bargap=0.28,
-        uniformtext_minsize=10,
+        bargap=0.30,
+        uniformtext_minsize=9,
         uniformtext_mode="hide"
     )
     fig.update_xaxes(
         showgrid=False, zeroline=False, automargin=True,
-        linecolor="#E1E5DF", tickfont=dict(color="#6F7B75", size=10),
-        title_font=dict(color="#46544D", size=11),
+        linecolor="#E5E1D8", tickfont=dict(color="#74777C", size=10),
+        title_font=dict(color="#51545A", size=11),
         ticklabeloverflow="allow"
     )
     fig.update_yaxes(
-        gridcolor="#EAEDE7", gridwidth=1, zeroline=False,
-        automargin=True, tickfont=dict(color="#6F7B75", size=10),
-        title_font=dict(color="#46544D", size=11),
+        gridcolor="#EEEAE2", gridwidth=1, zeroline=False, automargin=True,
+        tickfont=dict(color="#74777C", size=10),
+        title_font=dict(color="#51545A", size=11),
         ticklabeloverflow="allow"
     )
-    # Plotly Express adds a legend title for multi-series charts; remove it
-    # so it cannot collide with the chart title.
     fig.update_layout(legend_title_text="")
     return fig
 
@@ -347,6 +361,23 @@ def show_kpis(data):
     c3.metric("Profit Margin", pct(margin))
     c4.metric("Orders", f"{orders:,}")
     c5.metric("Units Sold", f"{quantity:,.0f}")
+
+
+def display_table(frame, **kwargs):
+    """Render tables with two decimal places for measured numeric values."""
+    view = frame.copy()
+    integer_like = {"Year", "Month", "Quarter", "Orders", "Quantity",
+                    "Units", "Order_Count", "Transactions"}
+    formatters = {}
+    for column in view.select_dtypes(include=["number"]).columns:
+        if column in integer_like:
+            formatters[column] = "{:,.0f}"
+        else:
+            formatters[column] = "{:,.2f}"
+    return st.dataframe(
+        view.style.format(formatters, na_rep="—"),
+        use_container_width=True, hide_index=True, **kwargs
+    )
 
 def download_csv(data, filename):
     st.download_button(
@@ -451,7 +482,7 @@ st.sidebar.caption("BITS Pilani Digital | Assignment 1")
 
 st.markdown(
     """
-    <div style="background:linear-gradient(118deg,#183B35 0%,#205B50 58%,#26796B 100%);
+    <div style="background:linear-gradient(118deg,#202329 0%,#343A42 62%,#46505C 100%);
       padding:30px 34px 27px 34px;border-radius:18px;border:1px solid rgba(255,255,255,0.16);
       box-shadow:0 12px 30px rgba(24,59,53,0.13);color:#FFF9F5;margin-bottom:20px;
       position:relative;overflow:hidden;">
@@ -471,7 +502,7 @@ st.markdown(
           <div style="font-size:11px;color:#E7F0EA;">Retail transaction dataset</div>
         </div>
       </div>
-      <div style="height:4px;background:linear-gradient(90deg,#D5A65A 0%,#8CB7A8 52%,#26796B 100%);
+      <div style="height:4px;background:linear-gradient(90deg,#C6A46A 0%,#667F98 52%,#829889 100%);
         border-radius:5px;margin-top:22px;"></div>
     </div>
     """,
@@ -562,9 +593,9 @@ if page == "Performance Pulse":
             lambda value: f"₹{value:,.2f}M"
         )
         category_colors = {
-            "Technology": "#183B35",
-            "Furniture": "#D5A65A",
-            "Office Supplies": "#8CB7A8"
+            "Technology": "#202329",
+            "Furniture": "#C6A46A",
+            "Office Supplies": "#829889"
         }
         fig = px.bar(
             category_plot, x="Net_Sales_M", y="Category",
@@ -617,10 +648,10 @@ if page == "Performance Pulse":
     for col, (heading, message) in zip(st.columns(3, gap="medium"), insight_cards):
         with col:
             st.markdown(
-                f"""<div style="background:#EEF3EE;border-left:4px solid #26796B;
+                f"""<div style="background:#EEF3EE;border-left:4px solid #667F98;
                 border-radius:10px;padding:16px 17px;min-height:112px;">
-                <div style="font-size:12px;font-weight:700;color:#26796B;">{heading}</div>
-                <div style="font-size:13px;color:#46544D;margin-top:9px;line-height:1.55;">{message}</div>
+                <div style="font-size:12px;font-weight:700;color:#667F98;">{heading}</div>
+                <div style="font-size:13px;color:#51545A;margin-top:9px;line-height:1.55;">{message}</div>
                 </div>""",
                 unsafe_allow_html=True
             )
@@ -639,7 +670,7 @@ if page == "Performance Pulse":
                   money(filtered["Total_Cost"].sum()), money(profit),
                   pct(profit / sales * 100 if sales else np.nan)]
     })
-    st.dataframe(financial, use_container_width=True, hide_index=True)
+    display_table(financial)
 
 # ============================================================
 # PAGE 2 - SALES & SEASONALITY
@@ -725,7 +756,7 @@ elif page == "Growth & Seasonality":
         "Net_Sales": "Sales (₹ Lakh)", "Profit": "Profit (₹ Lakh)",
         "Profit_Margin": "Margin (%)", "YoY_Growth_Pct": "YoY Growth (%)"
     })
-    st.dataframe(annual_display.round(2), use_container_width=True, hide_index=True)
+    display_table(annual_display.round(2))
     download_csv(annual_display, "Retail_Annual_Sales_Readings.csv")
     st.info(
         "Seasonality is descriptive. The dataset covers three calendar years, "
@@ -781,7 +812,7 @@ elif page == "Regional Scorecard":
     st.plotly_chart(chart_style(fig), use_container_width=True)
 
     st.subheader("Regional Performance Table")
-    st.dataframe(regional, use_container_width=True, hide_index=True)
+    display_table(regional)
     download_csv(regional, "Retail_Regional_Performance.csv")
 
 # ============================================================
@@ -832,10 +863,10 @@ elif page == "Portfolio Mix":
     st.subheader("Product Category and Subcategory Tables")
     tab1, tab2 = st.tabs(["Category", "Subcategory"])
     with tab1:
-        st.dataframe(category, use_container_width=True, hide_index=True)
+        display_table(category)
         download_csv(category, "Retail_Category_Performance.csv")
     with tab2:
-        st.dataframe(subcategory, use_container_width=True, hide_index=True)
+        display_table(subcategory)
         download_csv(subcategory, "Retail_Subcategory_Performance.csv")
 
     st.divider()
@@ -935,7 +966,7 @@ elif page == "Promotion Economics":
     st.plotly_chart(chart_style(fig), use_container_width=True)
 
     st.subheader("Discount Analysis Table")
-    st.dataframe(discount, use_container_width=True, hide_index=True)
+    display_table(discount)
     download_csv(discount, "Retail_Discount_Analysis.csv")
 
     st.info(
