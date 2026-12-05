@@ -29,7 +29,7 @@ from io import BytesIO
 # ============================================================
 
 st.set_page_config(
-    page_title="Retail Sales & Profitability Insights",
+    page_title="RetailScope | Retail Performance Intelligence",
     page_icon="📈",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -38,42 +38,42 @@ st.set_page_config(
 # ----------------------------- THEME -----------------------------
 
 # Distinct visual identity: modern graphite, cobalt, coral and lavender.
-INK = "#252A3A"
-INK_DARK = "#1C2030"
-COBALT = "#4263EB"
-CORAL = "#F06B5D"
-LAVENDER = "#8B78D6"
-MINT = "#2A9D83"
-AMBER = "#D99A32"
+INK = "#142B4A"
+INK_DARK = "#0E223B"
+COBALT = "#2673A6"
+CORAL = "#D9655B"
+LAVENDER = "#B8C9D9"
+MINT = "#168C83"
+AMBER = "#D6A84F"
 BLUE = COBALT
 GREEN = MINT
 RED = CORAL
 PURPLE = LAVENDER
 GOLD = AMBER
-PALETTE = [COBALT, CORAL, LAVENDER, MINT, AMBER, "#6C7A99"]
+PALETTE = [BLUE, GREEN, "#55A6B8", AMBER, "#6D8298", CORAL]
 
 PROFIT_SCALE = [
-    [0.0, "#F06B5D"],
-    [0.5, "#F2EFFA"],
-    [1.0, "#2A9D83"]
+    [0.0, "#D9655B"],
+    [0.5, "#DCE7F0"],
+    [1.0, "#168C83"]
 ]
 SEQUENTIAL_SCALE = [
-    [0.0, "#F0EDFA"],
-    [0.5, "#AFA4E5"],
-    [1.0, "#4263EB"]
+    [0.0, "#E8F0F6"],
+    [0.5, "#8FB4CC"],
+    [1.0, "#2673A6"]
 ]
 
 st.markdown(
     """
     <style>
     :root {
-        --page-bg: #F5F4F8;
+        --page-bg: #F3F6FA;
         --surface: #FFFFFF;
-        --ink: #252A3A;
-        --muted: #687087;
-        --line: #E3E3EC;
-        --accent: #4263EB;
-        --accent-2: #F06B5D;
+        --ink: #142B4A;
+        --muted: #63758A;
+        --line: #DCE4EC;
+        --accent: #2673A6;
+        --accent-2: #D9655B;
     }
     .stApp, [data-testid="stAppViewContainer"] {
         background: var(--page-bg);
@@ -88,19 +88,19 @@ st.markdown(
 
     /* Graphite navigation rail */
     [data-testid="stSidebar"] {
-        background: #1C2030;
-        border-right: 1px solid #353B52;
+        background: #0E223B;
+        border-right: 1px solid #29415A;
     }
     [data-testid="stSidebar"] > div:first-child {
-        background: #1C2030;
+        background: #0E223B;
         height: 100vh;
         overflow-y: auto !important;
         overflow-x: hidden !important;
         scrollbar-width: thin;
-        scrollbar-color: #8B78D6 #30364B;
+        scrollbar-color: #B8C9D9 #213A54;
     }
-    [data-testid="stSidebar"] * { color: #F5F4FA; }
-    [data-testid="stSidebar"] [data-baseweb="select"] * { color: #252A3A; }
+    [data-testid="stSidebar"] * { color: #F4F7FA; }
+    [data-testid="stSidebar"] [data-baseweb="select"] * { color: #142B4A; }
     [data-testid="stSidebar"] [data-testid="stFileUploader"] {
         background: rgba(255,255,255,0.055);
         border: 1px solid rgba(255,255,255,0.17);
@@ -109,7 +109,7 @@ st.markdown(
     }
     [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
     [data-testid="stSidebar"] label {
-        color: #D8D9E5;
+        color: #D6E0E9;
     }
     [data-testid="stSidebar"] [role="radiogroup"] label {
         border-radius: 8px;
@@ -123,84 +123,84 @@ st.markdown(
     /* Visible page and sidebar scrollbars */
     html, body, [data-testid="stAppViewContainer"] {
         scrollbar-width: thin;
-        scrollbar-color: #8B78D6 #E3E3EC;
+        scrollbar-color: #B8C9D9 #DCE4EC;
         scroll-behavior: smooth;
     }
     ::-webkit-scrollbar { width: 13px; height: 13px; }
     ::-webkit-scrollbar-track {
-        background: #E3E3EC;
+        background: #DCE4EC;
         border-radius: 10px;
     }
     ::-webkit-scrollbar-thumb {
-        background: #8B78D6;
-        border: 3px solid #E3E3EC;
+        background: #B8C9D9;
+        border: 3px solid #DCE4EC;
         border-radius: 10px;
         min-height: 40px;
     }
-    ::-webkit-scrollbar-thumb:hover { background: #4263EB; }
-    [data-testid="stSidebar"] ::-webkit-scrollbar-track { background: #30364B; }
+    ::-webkit-scrollbar-thumb:hover { background: #2673A6; }
+    [data-testid="stSidebar"] ::-webkit-scrollbar-track { background: #213A54; }
     [data-testid="stSidebar"] ::-webkit-scrollbar-thumb {
-        background: #A99BEA;
-        border: 3px solid #30364B;
+        background: #8FB4CC;
+        border: 3px solid #213A54;
         border-radius: 10px;
     }
-    [data-testid="stSidebar"] ::-webkit-scrollbar-thumb:hover { background: #F06B5D; }
+    [data-testid="stSidebar"] ::-webkit-scrollbar-thumb:hover { background: #D9655B; }
 
     /* Typography and section hierarchy */
     h1, h2, h3, h4 {
-        color: #252A3A;
+        color: #142B4A;
         letter-spacing: -0.025em;
     }
     h1 { font-weight: 780 !important; }
     h2, h3 { font-weight: 700 !important; }
-    p, li { color: #42495E; line-height: 1.58; }
+    p, li { color: #344B63; line-height: 1.58; }
     [data-testid="stCaptionContainer"] {
-        color: #73798C;
+        color: #718398;
         font-size: 0.88rem;
     }
 
     /* KPI tiles */
     [data-testid="stMetric"] {
         background: #FFFFFF;
-        border: 1px solid #E3E3EC;
-        border-top: 4px solid #4263EB;
+        border: 1px solid #DCE4EC;
+        border-top: 4px solid #2673A6;
         border-radius: 15px;
         padding: 17px 19px;
         box-shadow: 0 7px 22px rgba(37,42,58,0.055);
         min-height: 112px;
     }
     [data-testid="stMetricLabel"] {
-        color: #687087;
+        color: #63758A;
         font-weight: 650;
     }
     [data-testid="stMetricValue"] {
-        color: #252A3A;
+        color: #142B4A;
         font-weight: 780;
     }
 
     /* Plotly panels and data tables */
     div[data-testid="stPlotlyChart"] {
         background: #FFFFFF;
-        border: 1px solid #E3E3EC;
+        border: 1px solid #DCE4EC;
         border-radius: 15px;
         padding: 9px;
         box-shadow: 0 6px 20px rgba(37,42,58,0.045);
         max-width: 100%;
     }
     [data-testid="stDataFrame"], [data-testid="stTable"] {
-        border: 1px solid #E3E3EC;
+        border: 1px solid #DCE4EC;
         border-radius: 12px;
         max-width: 100%;
         background: #FFFFFF;
     }
-    hr { border-color: #E0DFE9; margin: 1.45rem 0; }
+    hr { border-color: #DCE4EC; margin: 1.45rem 0; }
     button[kind="secondary"], .stDownloadButton button {
         border-radius: 10px;
-        border: 1px solid #D7D8E5;
+        border: 1px solid #C9D6E2;
     }
     .stButton button[kind="primary"] {
-        background: #4263EB;
-        border-color: #4263EB;
+        background: #2673A6;
+        border-color: #2673A6;
     }
     [data-testid="stHorizontalBlock"], [data-testid="column"] {
         min-width: 0;
@@ -300,12 +300,12 @@ def prepare_data(raw):
 st.sidebar.markdown(
     f"""
     <div style="padding:12px 0 10px 0;">
-      <div style="font-size:11px;letter-spacing:2px;font-weight:800;color:#A99BEA;">
+      <div style="font-size:11px;letter-spacing:2px;font-weight:800;color:#8FB4CC;">
         BITS DIGITAL · 2026
       </div>
       <h1 style="color:#FFFFFF;font-size:27px;margin:5px 0 2px 0;">RetailScope</h1>
-      <p style="color:#C9CBDA;font-size:13px;margin:0;">Performance &amp; Decision Analytics</p>
-      <div style="height:3px;background:linear-gradient(90deg,#4263EB,#F06B5D,#8B78D6);
+      <p style="color:#D6E0E9;font-size:13px;margin:0;">Performance &amp; Decision Analytics</p>
+      <div style="height:3px;background:linear-gradient(90deg,#2673A6,#D9655B,#B8C9D9);
       border-radius:5px;margin-top:16px;"></div>
     </div>
     """,
@@ -365,15 +365,15 @@ def chart_style(fig, height=365):
     fig.update_layout(
         template="plotly_white",
         height=height,
-        font=dict(family="Aptos, Arial, sans-serif", size=12, color="#42495E"),
+        font=dict(family="Aptos, Arial, sans-serif", size=12, color="#344B63"),
         title=dict(x=0.035, xanchor="left",
-                   font=dict(size=15, color="#252A3A")),
-        margin=dict(l=48, r=30, t=62, b=52),
+                   font=dict(size=15, color="#142B4A")),
+        margin=dict(l=64, r=54, t=76, b=68),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0.02,
                     bgcolor="rgba(245,244,248,0.85)",
-                    font=dict(size=11, color="#51586D")),
+                    font=dict(size=11, color="#526A80")),
         colorway=PALETTE,
-        hoverlabel=dict(bgcolor="#252A3A", bordercolor="#252A3A",
+        hoverlabel=dict(bgcolor="#142B4A", bordercolor="#142B4A",
                         font=dict(color="#FFFFFF", size=12)),
         paper_bgcolor="#FFFFFF",
         plot_bgcolor="#FFFFFF",
@@ -381,12 +381,12 @@ def chart_style(fig, height=365):
         uniformtext_minsize=9,
         uniformtext_mode="hide"
     )
-    fig.update_xaxes(showgrid=False, zeroline=False, linecolor="#DCDCE7",
-                     tickfont=dict(color="#626A80", size=10),
-                     title_font=dict(color="#42495E", size=11))
-    fig.update_yaxes(gridcolor="#ECEBF2", gridwidth=1, zeroline=False,
-                     tickfont=dict(color="#626A80", size=10),
-                     title_font=dict(color="#42495E", size=11))
+    fig.update_xaxes(showgrid=False, zeroline=False, automargin=True, linecolor="#D5E0E9",
+                     tickfont=dict(color="#61788E", size=10),
+                     title_font=dict(color="#344B63", size=11))
+    fig.update_yaxes(gridcolor="#E8EEF3", gridwidth=1, zeroline=False, automargin=True,
+                     tickfont=dict(color="#61788E", size=10),
+                     title_font=dict(color="#344B63", size=11))
     return fig
 
 def show_kpis(data):
@@ -507,7 +507,7 @@ st.sidebar.caption("BITS Pilani Digital | Assignment 1")
 st.markdown(
     """
     <div style="
-      background:linear-gradient(112deg,#252A3A 0%,#343B59 56%,#514B79 100%);
+      background:linear-gradient(112deg,#142B4A 0%,#1A3B5B 56%,#1C4568 100%);
       padding:30px 34px 27px 34px;
       border-radius:18px;
       border:1px solid rgba(255,255,255,0.10);
@@ -516,7 +516,7 @@ st.markdown(
       margin-bottom:20px;
       position:relative;
       overflow:hidden;">
-      <div style="font-size:11px;color:#C7BEF1;font-weight:800;letter-spacing:2.3px;">
+      <div style="font-size:11px;color:#B8D0E2;font-weight:800;letter-spacing:2.3px;">
         DATA VISUALIZATION &amp; STORYTELLING · 2024–2026
       </div>
       <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;">
@@ -524,21 +524,21 @@ st.markdown(
           <h1 style="color:#FFFFFF;font-size:39px;line-height:1.12;margin:10px 0 7px 0;">
             RetailScope
           </h1>
-          <div style="color:#F4F1FF;font-size:18px;font-weight:550;">
+          <div style="color:#F4F8FB;font-size:18px;font-weight:550;">
             From retail performance to better business decisions
           </div>
-          <p style="color:#D7D8E6;margin:10px 0 0 0;">
+          <p style="color:#D6E0E9;margin:10px 0 0 0;">
             An interactive review of sales, profitability, product mix and promotional effectiveness
           </p>
         </div>
         <div style="background:rgba(255,255,255,0.10);border:1px solid rgba(255,255,255,0.20);
         border-radius:13px;padding:13px 17px;min-width:160px;">
-          <div style="font-size:10px;color:#C7BEF1;letter-spacing:1.5px;font-weight:800;">ANALYSIS WINDOW</div>
+          <div style="font-size:10px;color:#B8D0E2;letter-spacing:1.5px;font-weight:800;">ANALYSIS WINDOW</div>
           <div style="font-size:23px;font-weight:750;color:#FFFFFF;margin-top:4px;">2024 — 2026</div>
-          <div style="font-size:11px;color:#D7D8E6;">Retail transaction dataset</div>
+          <div style="font-size:11px;color:#D6E0E9;">Retail transaction dataset</div>
         </div>
       </div>
-      <div style="height:4px;background:linear-gradient(90deg,#4263EB 0%,#F06B5D 52%,#A99BEA 100%);
+      <div style="height:4px;background:linear-gradient(90deg,#2673A6 0%,#D9655B 52%,#8FB4CC 100%);
       border-radius:5px;margin-top:22px;"></div>
     </div>
     """,
@@ -655,10 +655,10 @@ if page == "Performance Pulse":
     for col, (heading, message) in zip(st.columns(3, gap="medium"), insight_cards):
         with col:
             st.markdown(
-                f"""<div style="background:#F0EDFA;border-left:4px solid #4263EB;
+                f"""<div style="background:#E8F0F6;border-left:4px solid #2673A6;
                 border-radius:10px;padding:16px 17px;min-height:112px;">
-                <div style="font-size:12px;font-weight:700;color:#514B79;">{heading}</div>
-                <div style="font-size:13px;color:#42495E;margin-top:9px;line-height:1.55;">{message}</div>
+                <div style="font-size:12px;font-weight:700;color:#1C4568;">{heading}</div>
+                <div style="font-size:13px;color:#344B63;margin-top:9px;line-height:1.55;">{message}</div>
                 </div>""",
                 unsafe_allow_html=True
             )
