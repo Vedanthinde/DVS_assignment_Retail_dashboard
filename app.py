@@ -37,54 +37,80 @@ st.set_page_config(
 
 # ----------------------------- THEME -----------------------------
 
-NAVY = "#30243D"
-NAVY_DARK = "#211A2B"
-GOLD = "#D8795B"
-BLUE = "#477F9B"
-GREEN = "#2A8C82"
-RED = "#C45D68"
-PURPLE = "#8B78A8"
-PALETTE = [BLUE, GREEN, GOLD, PURPLE, RED, "#C5A46D"]
+# Forest green + sage + warm ivory: calm, professional and readable.
+NAVY = "#173F35"          # Primary headings / deep forest
+NAVY_DARK = "#102F29"     # Sidebar / dark surfaces
+GOLD = "#D6A84F"          # Warm amber accent
+BLUE = "#477F8C"          # Muted teal-blue
+GREEN = "#39836B"         # Emerald green
+RED = "#C46F5F"           # Muted terracotta for negative values
+PURPLE = "#88769B"        # Soft plum accent
+PALETTE = [BLUE, GREEN, GOLD, PURPLE, RED, "#91A78D"]
+
+# Consistent chart scales: avoid harsh default rainbow gradients.
+PROFIT_SCALE = [
+    [0.0, "#C46F5F"],
+    [0.5, "#E8D9B8"],
+    [1.0, "#39836B"]
+]
+SEQUENTIAL_SCALE = [
+    [0.0, "#E7EFE8"],
+    [0.5, "#91B5A2"],
+    [1.0, "#173F35"]
+]
 
 st.markdown(
     """
     <style>
-    .stApp { background: #FBF7F0; }
+    .stApp { background: #F5F6F1; }
     [data-testid="stSidebar"] {
-        background: #211A2B;
+        background: #102F29;
+        border-right: 1px solid #DCE5DC;
     }
     [data-testid="stSidebar"] * {
-        color: #F8F3EC;
+        color: #F5F7F2;
     }
     [data-testid="stSidebar"] [data-baseweb="select"] * {
-        color: #30243D;
+        color: #173F35;
+    }
+    [data-testid="stSidebar"] [data-testid="stFileUploader"] {
+        background: rgba(255,255,255,0.07);
+        border: 1px solid rgba(255,255,255,0.18);
+        border-radius: 10px;
+        padding: 8px;
     }
     .main .block-container {
         max-width: 1500px;
-        padding-top: 1.5rem;
-        padding-bottom: 2rem;
+        padding-top: 1.6rem;
+        padding-bottom: 2.2rem;
     }
-    h1, h2, h3 { color: #30243D; }
+    h1, h2, h3 { color: #173F35; }
     [data-testid="stMetric"] {
         background: #FFFFFF;
-        border: 1px solid #E8DED3;
-        border-top: 4px solid #D8795B;
-        border-radius: 11px;
-        padding: 15px 17px;
-        box-shadow: 0 5px 16px rgba(48,36,61,0.07);
+        border: 1px solid #DFE7DE;
+        border-top: 4px solid #D6A84F;
+        border-radius: 13px;
+        padding: 16px 18px;
+        box-shadow: 0 4px 14px rgba(23,63,53,0.06);
     }
-    [data-testid="stMetricLabel"] { color: #746A76; }
+    [data-testid="stMetricLabel"] { color: #65746A; }
     [data-testid="stMetricValue"] {
-        color: #30243D;
-        font-weight: 700;
+        color: #173F35;
+        font-weight: 750;
     }
     div[data-testid="stPlotlyChart"] {
         background: #FFFFFF;
-        border: 1px solid #E8DED3;
-        border-radius: 10px;
-        padding: 5px;
+        border: 1px solid #DFE7DE;
+        border-radius: 12px;
+        padding: 7px;
+        box-shadow: 0 3px 12px rgba(23,63,53,0.035);
     }
-    hr { border-color: #E8DED3; }
+    [data-testid="stDataFrame"] {
+        border: 1px solid #DFE7DE;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    hr { border-color: #DCE5DC; }
     </style>
     """,
     unsafe_allow_html=True
@@ -178,8 +204,8 @@ st.sidebar.markdown(
     f"""
     <div style="padding:10px 0 8px 0;">
       <h1 style="color:white;margin-bottom:0;">Retail Insights</h1>
-      <p style="color:#D7C9D9;">Sales &amp; Profitability Analytics</p>
-      <hr style="border-color:#6D5B72;">
+      <p style="color:#C8D9CE;">Sales &amp; Profitability Analytics</p>
+      <hr style="border-color:#55796A;">
     </div>
     """,
     unsafe_allow_html=True
@@ -237,15 +263,16 @@ def chart_style(fig, height=390):
     fig.update_layout(
         template="plotly_white",
         height=height,
-        font=dict(family="Arial", size=12, color="#3C3441"),
+        font=dict(family="Arial", size=12, color="#34483E"),
         margin=dict(l=45, r=25, t=65, b=55),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
-        hoverlabel=dict(bgcolor="white"),
-        paper_bgcolor="white",
-        plot_bgcolor="white"
+        colorway=PALETTE,
+        hoverlabel=dict(bgcolor="#FFFFFF", font_color="#173F35"),
+        paper_bgcolor="#FFFFFF",
+        plot_bgcolor="#FFFFFF"
     )
     fig.update_xaxes(showgrid=False, zeroline=False)
-    fig.update_yaxes(gridcolor="#EFE8E1", zeroline=False)
+    fig.update_yaxes(gridcolor="#E8EEE7", zeroline=False)
     return fig
 
 def show_kpis(data):
@@ -303,50 +330,83 @@ page = st.sidebar.radio("Choose a section", pages, label_visibility="collapsed")
 st.sidebar.divider()
 st.sidebar.subheader("Global Filters")
 
+# Dropdown filters mirror the reference dashboard.
 years = sorted(df["Year"].dropna().unique().tolist())
 regions = sorted(df["Region"].dropna().astype(str).unique().tolist())
 categories = sorted(df["Category"].dropna().astype(str).unique().tolist())
 segments = sorted(df["Customer_Segment"].dropna().astype(str).unique().tolist())
 
-selected_years = st.sidebar.multiselect("Year", years, default=years)
-selected_regions = st.sidebar.multiselect("Region", regions, default=regions)
-selected_categories = st.sidebar.multiselect(
-    "Product Category", categories, default=categories
-)
-selected_segments = st.sidebar.multiselect(
-    "Customer Segment", segments, default=segments
+FILTER_DEFAULT = "All"
+
+def reset_global_filters():
+    """Reset every global filter to All before Streamlit reruns the app."""
+    st.session_state["filter_year"] = FILTER_DEFAULT
+    st.session_state["filter_region"] = FILTER_DEFAULT
+    st.session_state["filter_category"] = FILTER_DEFAULT
+    st.session_state["filter_segment"] = FILTER_DEFAULT
+
+st.sidebar.button(
+    "↺  Reset All Filters",
+    key="reset_all_filters",
+    on_click=reset_global_filters,
+    use_container_width=True
 )
 
-filtered = df[
-    df["Year"].isin(selected_years)
-    & df["Region"].astype(str).isin(selected_regions)
-    & df["Category"].astype(str).isin(selected_categories)
-    & df["Customer_Segment"].astype(str).isin(selected_segments)
-].copy()
+selected_year = st.sidebar.selectbox(
+    "Year",
+    options=["All"] + years,
+    key="filter_year"
+)
+selected_region = st.sidebar.selectbox(
+    "Region",
+    options=["All"] + regions,
+    key="filter_region"
+)
+selected_category = st.sidebar.selectbox(
+    "Product Category",
+    options=["All"] + categories,
+    key="filter_category"
+)
+selected_segment = st.sidebar.selectbox(
+    "Customer Segment",
+    options=["All"] + segments,
+    key="filter_segment"
+)
+
+# Apply only the filters selected by the user; All retains every value.
+filtered = df.copy()
+if selected_year != "All":
+    filtered = filtered[filtered["Year"] == int(selected_year)]
+if selected_region != "All":
+    filtered = filtered[filtered["Region"].astype(str) == str(selected_region)]
+if selected_category != "All":
+    filtered = filtered[filtered["Category"].astype(str) == str(selected_category)]
+if selected_segment != "All":
+    filtered = filtered[filtered["Customer_Segment"].astype(str) == str(selected_segment)]
 
 st.sidebar.divider()
-st.sidebar.caption(f"Source: {source_name}")
-st.sidebar.caption("BITS Pilani Digital | Data Visualization & Storytelling")
+st.sidebar.caption(f"Showing {len(filtered):,} of {len(df):,} transactions")
+st.sidebar.caption("BITS Pilani Digital | Assignment 1")
 
 # ----------------------------- HEADER -----------------------------
 
 st.markdown(
     """
     <div style="
-      background:linear-gradient(120deg,#211A2B,#59445F);
+      background:linear-gradient(120deg,#102F29,#245A49);
       padding:30px 34px;
-      border-bottom:5px solid #D8795B;
+      border-bottom:5px solid #D6A84F;
       border-radius:0 0 14px 14px;
       color:white;
       margin-bottom:24px;">
-      <p style="color:#F0B99E;font-size:12px;font-weight:700;letter-spacing:2px;">
+      <p style="color:#E7C77D;font-size:12px;font-weight:700;letter-spacing:2px;">
         DATA VISUALIZATION & STORYTELLING · 2024–2026
       </p>
       <h1 style="color:white;font-size:38px;margin:0;">Retail Sales &amp; Profitability Insights</h1>
       <h3 style="color:white;font-weight:400;margin-top:8px;">
         Understanding Sales, Profitability & Business Performance
       </h3>
-      <p style="color:#E6DCE7;margin-bottom:0;">
+      <p style="color:#E0EAE2;margin-bottom:0;">
         An interactive analysis of the cleaned retail dataset
       </p>
     </div>
@@ -354,9 +414,20 @@ st.markdown(
     unsafe_allow_html=True
 )
 
+active_filter_labels = []
+if selected_year != "All":
+    active_filter_labels.append(f"Year: {selected_year}")
+if selected_region != "All":
+    active_filter_labels.append(f"Region: {selected_region}")
+if selected_category != "All":
+    active_filter_labels.append(f"Category: {selected_category}")
+if selected_segment != "All":
+    active_filter_labels.append(f"Segment: {selected_segment}")
+active_filter_text = " | ".join(active_filter_labels) if active_filter_labels else "All transactions"
+
 st.caption(
-    f"Active filters: {len(filtered):,} of {len(df):,} transactions | "
-    f"Data source: {source_name}"
+    f"Active filters: {active_filter_text} | "
+    f"{len(filtered):,} of {len(df):,} transactions | Data source: {source_name}"
 )
 
 if filtered.empty:
@@ -422,7 +493,7 @@ if page == "Executive Overview":
     region_summary = safe_group(filtered, "Region").sort_values("Net_Sales", ascending=False)
     fig = px.bar(
         region_summary, x="Region", y="Net_Sales", color="Profit_Margin",
-        color_continuous_scale="RdYlGn", title="Regional Sales with Profit Margin"
+        color_continuous_scale=PROFIT_SCALE, title="Regional Sales with Profit Margin"
     )
     st.plotly_chart(chart_style(fig), use_container_width=True)
 
@@ -454,10 +525,10 @@ elif page == "Sales & Seasonality":
         st.subheader("Year-on-Year Sales Growth")
         fig = px.bar(
             growth, x="Year", y="YoY_Growth_Pct", text_auto=".2f",
-            color="YoY_Growth_Pct", color_continuous_scale="RdYlGn",
+            color="YoY_Growth_Pct", color_continuous_scale=PROFIT_SCALE,
             title="Year-on-Year Net Sales Growth (%)"
         )
-        fig.add_hline(y=0, line_dash="dash", line_color="#667085")
+        fig.add_hline(y=0, line_dash="dash", line_color="#9AA89D")
         st.plotly_chart(chart_style(fig), use_container_width=True)
 
     st.divider()
@@ -533,7 +604,7 @@ elif page == "Regional Analysis":
         regional.sort_values("Profit_Margin"),
         x="Profit_Margin", y="Region", orientation="h",
         text="Profit_Margin", color="Profit_Margin",
-        color_continuous_scale="RdYlGn",
+        color_continuous_scale=PROFIT_SCALE,
         title="Regional Profit Margin (%)"
     )
     fig.update_traces(texttemplate="%{text:.2f}%", textposition="outside")
@@ -580,7 +651,7 @@ elif page == "Product Portfolio":
     st.subheader("Category Profit Margin")
     fig = px.bar(
         category, x="Category", y="Profit_Margin",
-        color="Profit_Margin", color_continuous_scale="RdYlGn",
+        color="Profit_Margin", color_continuous_scale=PROFIT_SCALE,
         title="Profit Margin by Category (%)"
     )
     st.plotly_chart(chart_style(fig), use_container_width=True)
@@ -589,7 +660,7 @@ elif page == "Product Portfolio":
     subcategory = safe_group(filtered, "Subcategory").sort_values("Profit")
     fig = px.bar(
         subcategory, x="Profit", y="Subcategory", orientation="h",
-        color="Profit", color_continuous_scale="RdYlGn",
+        color="Profit", color_continuous_scale=PROFIT_SCALE,
         title="Profit by Product Subcategory"
     )
     st.plotly_chart(chart_style(fig), use_container_width=True)
@@ -608,7 +679,7 @@ elif page == "Product Portfolio":
     segment = safe_group(filtered, "Customer_Segment")
     fig = px.bar(
         segment, x="Customer_Segment", y="Net_Sales",
-        color="Profit_Margin", color_continuous_scale="RdYlGn",
+        color="Profit_Margin", color_continuous_scale=PROFIT_SCALE,
         title="Net Sales by Customer Segment"
     )
     st.plotly_chart(chart_style(fig), use_container_width=True)
@@ -658,7 +729,7 @@ elif page == "Discount Strategy":
     fig = px.bar(
         discount, x="Discount_Band", y="Profit_Margin",
         text="Profit_Margin", color="Profit_Margin",
-        color_continuous_scale="RdYlGn",
+        color_continuous_scale=PROFIT_SCALE,
         title="Profit Margin by Discount Band (%)"
     )
     fig.update_traces(texttemplate="%{text:.2f}%", textposition="outside")
