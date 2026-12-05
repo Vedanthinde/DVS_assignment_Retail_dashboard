@@ -37,44 +37,44 @@ st.set_page_config(
 
 # ----------------------------- THEME -----------------------------
 
-# Obsidian & Champagne: executive, understated and presentation-friendly.
-INK = "#25272B"
-INK_DARK = "#202329"
-OBSIDIAN = "#202329"
-SLATE = "#46505C"
-CHAMPAGNE = "#C6A46A"
-GOLD = CHAMPAGNE
-BLUE = "#667F98"       # slate blue for sales
-GREEN = "#829889"      # muted sage for profit
-RED = "#C8796E"        # restrained terracotta for losses
-PURPLE = "#8D8798"     # muted stone-lilac for secondary series
-PALETTE = [BLUE, GREEN, CHAMPAGNE, PURPLE, RED, "#A8B0B7"]
+# Emerald & Lime: fresh, energetic and presentation-ready.
+INK = "#12352B"
+INK_DARK = "#064E3B"
+OBSIDIAN = "#064E3B"
+SLATE = "#047857"
+LIME = "#A3E635"
+GOLD = LIME
+BLUE = "#0D9488"       # slate blue for sales
+GREEN = "#10B981"      # muted sage for profit
+RED = "#DC6B5D"        # restrained terracotta for losses
+PURPLE = "#8B5CF6"     # muted stone-lilac for secondary series
+PALETTE = [BLUE, GREEN, LIME, PURPLE, RED, "#86A99A"]
 
 PROFIT_SCALE = [
-    [0.0, "#C8796E"],
-    [0.5, "#F3F0E9"],
-    [1.0, "#829889"]
+    [0.0, "#DC6B5D"],
+    [0.5, "#F3FAF5"],
+    [1.0, "#10B981"]
 ]
 SEQUENTIAL_SCALE = [
-    [0.0, "#F3F0E9"],
-    [0.5, "#C9C2B5"],
-    [1.0, "#46505C"]
+    [0.0, "#F3FAF5"],
+    [0.5, "#A7DFAF"],
+    [1.0, "#047857"]
 ]
 
 st.markdown(
     """
     <style>
     :root {
-        --page-bg: #F3F0E9;
+        --page-bg: #F3FAF5;
         --surface: #FFFFFF;
-        --ink: #25272B;
-        --muted: #74777C;
-        --line: #E5E1D8;
-        --accent: #C6A46A;
+        --ink: #12352B;
+        --muted: #668174;
+        --line: #DCEBE2;
+        --accent: #A3E635;
     }
     .stApp, [data-testid="stAppViewContainer"] {
-        background: #F3F0E9;
-        color: #25272B;
+        background: #F3FAF5;
+        color: #12352B;
     }
     .main .block-container {
         width: 100%; max-width: 1680px;
@@ -82,23 +82,23 @@ st.markdown(
         overflow: visible;
     }
     [data-testid="stSidebar"] {
-        background: #202329;
-        border-right: 1px solid #3A3D42;
+        background: #064E3B;
+        border-right: 1px solid #0B6249;
     }
     [data-testid="stSidebar"] > div:first-child {
-        background: #202329; height: 100vh;
+        background: #064E3B; height: 100vh;
         overflow-y: auto !important; overflow-x: hidden !important;
-        scrollbar-width: thin; scrollbar-color: #C6A46A #34383E;
+        scrollbar-width: thin; scrollbar-color: #A3E635 #07563F;
     }
-    [data-testid="stSidebar"] * { color: #F7F4EE; }
-    [data-testid="stSidebar"] [data-baseweb="select"] * { color: #25272B; }
+    [data-testid="stSidebar"] * { color: #F4FFF7; }
+    [data-testid="stSidebar"] [data-baseweb="select"] * { color: #12352B; }
     [data-testid="stSidebar"] [data-testid="stFileUploader"] {
         background: rgba(255,255,255,0.055);
         border: 1px solid rgba(255,255,255,0.16);
         border-radius: 12px; padding: 9px;
     }
     [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
-    [data-testid="stSidebar"] label { color: #D9D7D1; }
+    [data-testid="stSidebar"] label { color: #CDE9D7; }
     [data-testid="stSidebar"] [role="radiogroup"] label {
         border-radius: 9px; padding: 6px 8px; margin: 2px 0;
     }
@@ -106,48 +106,48 @@ st.markdown(
         background: rgba(198,164,106,0.15);
     }
     html, body, [data-testid="stAppViewContainer"] {
-        scrollbar-width: thin; scrollbar-color: #A99B83 #E5E1D8;
+        scrollbar-width: thin; scrollbar-color: #A99B83 #DCEBE2;
         scroll-behavior: smooth;
     }
     ::-webkit-scrollbar { width: 13px; height: 13px; }
-    ::-webkit-scrollbar-track { background: #E5E1D8; border-radius: 10px; }
+    ::-webkit-scrollbar-track { background: #DCEBE2; border-radius: 10px; }
     ::-webkit-scrollbar-thumb {
-        background: #A99B83; border: 3px solid #E5E1D8;
+        background: #A99B83; border: 3px solid #DCEBE2;
         border-radius: 10px; min-height: 38px;
     }
-    ::-webkit-scrollbar-thumb:hover { background: #C6A46A; }
-    [data-testid="stSidebar"] ::-webkit-scrollbar-track { background: #34383E; }
+    ::-webkit-scrollbar-thumb:hover { background: #A3E635; }
+    [data-testid="stSidebar"] ::-webkit-scrollbar-track { background: #07563F; }
     [data-testid="stSidebar"] ::-webkit-scrollbar-thumb {
-        background: #C6A46A; border: 3px solid #34383E; border-radius: 10px;
+        background: #A3E635; border: 3px solid #07563F; border-radius: 10px;
     }
-    h1, h2, h3, h4 { color: #25272B; letter-spacing: -0.025em; }
+    h1, h2, h3, h4 { color: #12352B; letter-spacing: -0.025em; }
     h1 { font-weight: 780 !important; }
     h2, h3 { font-weight: 700 !important; }
-    p, li { color: #51545A; line-height: 1.6; }
-    [data-testid="stCaptionContainer"] { color: #74777C; font-size: 0.88rem; }
+    p, li { color: #385348; line-height: 1.6; }
+    [data-testid="stCaptionContainer"] { color: #668174; font-size: 0.88rem; }
     [data-testid="stMetric"] {
-        background: #FFFFFF; border: 1px solid #E5E1D8;
-        border-top: 4px solid #C6A46A; border-radius: 15px;
+        background: #FFFFFF; border: 1px solid #DCEBE2;
+        border-top: 4px solid #A3E635; border-radius: 15px;
         padding: 17px 19px; box-shadow: 0 7px 22px rgba(32,35,41,0.055);
         min-height: 112px;
     }
-    [data-testid="stMetricLabel"] { color: #74777C; font-weight: 650; }
-    [data-testid="stMetricValue"] { color: #25272B; font-weight: 780; }
+    [data-testid="stMetricLabel"] { color: #668174; font-weight: 650; }
+    [data-testid="stMetricValue"] { color: #12352B; font-weight: 780; }
     div[data-testid="stPlotlyChart"] {
-        background: #FFFFFF; border: 1px solid #E5E1D8;
+        background: #FFFFFF; border: 1px solid #DCEBE2;
         border-radius: 15px; padding: 10px;
         box-shadow: 0 6px 20px rgba(32,35,41,0.045); max-width: 100%;
     }
     [data-testid="stDataFrame"], [data-testid="stTable"] {
-        border: 1px solid #E5E1D8; border-radius: 12px;
+        border: 1px solid #DCEBE2; border-radius: 12px;
         max-width: 100%; background: #FFFFFF;
     }
-    hr { border-color: #E5E1D8; margin: 1.45rem 0; }
+    hr { border-color: #DCEBE2; margin: 1.45rem 0; }
     button[kind="secondary"], .stDownloadButton button {
         border-radius: 10px; border: 1px solid #D8D1C4;
     }
     .stButton button[kind="primary"] {
-        background: #46505C; border-color: #46505C;
+        background: #047857; border-color: #047857;
     }
     [data-testid="stHorizontalBlock"], [data-testid="column"] { min-width: 0; }
     [data-testid="stAlert"] { border-radius: 12px; }
@@ -243,13 +243,13 @@ def prepare_data(raw):
 st.sidebar.markdown(
     f"""
     <div style="padding:12px 0 10px 0;">
-      <div style="font-size:11px;letter-spacing:2px;font-weight:800;color:#C6A46A;">
+      <div style="font-size:11px;letter-spacing:2px;font-weight:800;color:#A3E635;">
         BITS DIGITAL · 2026
       </div>
       <h1 style="color:#FFF9F5;font-size:27px;margin:5px 0 2px 0;">RetailScope</h1>
       <p style="color:#DCE9E2;font-size:13px;margin:0;">Performance &amp; Decision Analytics</p>
       <p style="color:#DCE9E2;font-size:11px;margin:5px 0 0 0;">Developed by Vedant Hinde</p>
-      <div style="height:3px;background:linear-gradient(90deg,#C6A46A,#829889,#667F98);
+      <div style="height:3px;background:linear-gradient(90deg,#A3E635,#10B981,#0D9488);
       border-radius:5px;margin-top:16px;"></div>
     </div>
     """,
@@ -305,25 +305,25 @@ def pct(value):
     return f"{value:.2f}%" if pd.notna(value) else "N/A"
 
 def chart_style(fig, height=365):
-    """Apply the Obsidian & Champagne visual system to every chart."""
+    """Apply the Emerald & Lime visual system to every chart."""
     fig.update_layout(
         template="plotly_white",
         height=height,
-        font=dict(family="Aptos, Arial, sans-serif", size=12, color="#51545A"),
+        font=dict(family="Aptos, Arial, sans-serif", size=12, color="#385348"),
         title=dict(
             x=0.035, y=0.985, xanchor="left", yanchor="top",
-            font=dict(size=16, color="#25272B")
+            font=dict(size=16, color="#12352B")
         ),
         margin=dict(l=76, r=52, t=100, b=76),
         legend=dict(
             orientation="h", yanchor="bottom", y=1.035, x=0.025,
             title_text="", bgcolor="rgba(243,240,233,0.92)",
-            borderwidth=0, font=dict(size=11, color="#74777C"),
+            borderwidth=0, font=dict(size=11, color="#668174"),
             itemwidth=75
         ),
         colorway=PALETTE,
         hoverlabel=dict(
-            bgcolor="#25272B", bordercolor="#C6A46A",
+            bgcolor="#12352B", bordercolor="#A3E635",
             font=dict(color="#FFFFFF", size=12)
         ),
         paper_bgcolor="#FFFFFF",
@@ -334,14 +334,14 @@ def chart_style(fig, height=365):
     )
     fig.update_xaxes(
         showgrid=False, zeroline=False, automargin=True,
-        linecolor="#E5E1D8", tickfont=dict(color="#74777C", size=10),
-        title_font=dict(color="#51545A", size=11),
+        linecolor="#DCEBE2", tickfont=dict(color="#668174", size=10),
+        title_font=dict(color="#385348", size=11),
         ticklabeloverflow="allow"
     )
     fig.update_yaxes(
         gridcolor="#EEEAE2", gridwidth=1, zeroline=False, automargin=True,
-        tickfont=dict(color="#74777C", size=10),
-        title_font=dict(color="#51545A", size=11),
+        tickfont=dict(color="#668174", size=10),
+        title_font=dict(color="#385348", size=11),
         ticklabeloverflow="allow"
     )
     fig.update_layout(legend_title_text="")
@@ -482,7 +482,7 @@ st.sidebar.caption("BITS Pilani Digital | Assignment 1")
 
 st.markdown(
     """
-    <div style="background:linear-gradient(118deg,#202329 0%,#343A42 62%,#46505C 100%);
+    <div style="background:linear-gradient(118deg,#064E3B 0%,#343A42 62%,#047857 100%);
       padding:30px 34px 27px 34px;border-radius:18px;border:1px solid rgba(255,255,255,0.16);
       box-shadow:0 12px 30px rgba(24,59,53,0.13);color:#FFF9F5;margin-bottom:20px;
       position:relative;overflow:hidden;">
@@ -502,7 +502,7 @@ st.markdown(
           <div style="font-size:11px;color:#E7F0EA;">Retail transaction dataset</div>
         </div>
       </div>
-      <div style="height:4px;background:linear-gradient(90deg,#C6A46A 0%,#667F98 52%,#829889 100%);
+      <div style="height:4px;background:linear-gradient(90deg,#A3E635 0%,#0D9488 52%,#10B981 100%);
         border-radius:5px;margin-top:22px;"></div>
     </div>
     """,
@@ -561,7 +561,7 @@ if page == "Performance Pulse":
             labels={"value": "Amount (₹)", "variable": "Measure"},
             title="Annual Sales and Profit"
         )
-        fig.update_yaxes(title="Amount (₹)", tickformat=".2s")
+        fig.update_yaxes(title="Amount (₹)", tickformat=",.2f")
         st.plotly_chart(chart_style(fig, 365), use_container_width=True)
     with right:
         fig = px.line(
@@ -569,7 +569,7 @@ if page == "Performance Pulse":
             color_discrete_sequence=[BLUE], title="Monthly Net Sales Trend"
         )
         fig.update_traces(line=dict(width=3), marker=dict(size=6))
-        fig.update_yaxes(title="Net Sales (₹)", tickformat=".2s")
+        fig.update_yaxes(title="Net Sales (₹)", tickformat=",.2f")
         fig.update_xaxes(title="Month", tickformat="%b<br>%Y", dtick="M6")
         st.plotly_chart(chart_style(fig, 365), use_container_width=True)
 
@@ -580,9 +580,9 @@ if page == "Performance Pulse":
             orientation="h", color_discrete_sequence=[BLUE], text="Net_Sales",
             title="Regional Financial Performance"
         )
-        fig.update_traces(texttemplate="₹%{text:.2s}", textposition="inside",
+        fig.update_traces(texttemplate="₹%{text:,.2f}", textposition="inside",
                           insidetextanchor="end", cliponaxis=True)
-        fig.update_xaxes(title="Net Sales (₹)", tickformat=".2s")
+        fig.update_xaxes(title="Net Sales (₹)", tickformat=",.2f")
         st.plotly_chart(chart_style(fig, 350), use_container_width=True)
     with right:
         # Plot in ₹ millions so every category is readable on the same scale.
@@ -593,9 +593,9 @@ if page == "Performance Pulse":
             lambda value: f"₹{value:,.2f}M"
         )
         category_colors = {
-            "Technology": "#202329",
-            "Furniture": "#C6A46A",
-            "Office Supplies": "#829889"
+            "Technology": "#064E3B",
+            "Furniture": "#A3E635",
+            "Office Supplies": "#10B981"
         }
         fig = px.bar(
             category_plot, x="Net_Sales_M", y="Category",
@@ -613,7 +613,7 @@ if page == "Performance Pulse":
             title="Net Sales (₹ millions)",
             tickformat=",.2f", ticksuffix="M",
             range=[0, max_sales_m * 1.22],
-            showgrid=True, gridcolor="#E6EDF3", zeroline=False
+            showgrid=True, gridcolor="#E1EEE6", zeroline=False
         )
         fig.update_yaxes(title="Product category", automargin=True)
         fig.update_layout(
@@ -648,10 +648,10 @@ if page == "Performance Pulse":
     for col, (heading, message) in zip(st.columns(3, gap="medium"), insight_cards):
         with col:
             st.markdown(
-                f"""<div style="background:#EEF3EE;border-left:4px solid #667F98;
+                f"""<div style="background:#EEF3EE;border-left:4px solid #0D9488;
                 border-radius:10px;padding:16px 17px;min-height:112px;">
-                <div style="font-size:12px;font-weight:700;color:#667F98;">{heading}</div>
-                <div style="font-size:13px;color:#51545A;margin-top:9px;line-height:1.55;">{message}</div>
+                <div style="font-size:12px;font-weight:700;color:#0D9488;">{heading}</div>
+                <div style="font-size:13px;color:#385348;margin-top:9px;line-height:1.55;">{message}</div>
                 </div>""",
                 unsafe_allow_html=True
             )
@@ -702,7 +702,7 @@ elif page == "Growth & Seasonality":
             labels={"value": "Amount (₹)", "variable": "Measure"},
             title="Annual Financial Performance"
         )
-        fig.update_yaxes(title="Amount (₹)", tickformat=".2s")
+        fig.update_yaxes(title="Amount (₹)", tickformat=",.2f")
         st.plotly_chart(chart_style(fig, 365), use_container_width=True)
     with right:
         fig = px.line(
@@ -725,7 +725,7 @@ elif page == "Growth & Seasonality":
         color_discrete_sequence=[BLUE], title="Monthly Net Sales Trend"
     )
     fig.update_traces(line=dict(width=3), marker=dict(size=6))
-    fig.update_yaxes(title="Net Sales (₹)", tickprefix="₹", tickformat=".2s")
+    fig.update_yaxes(title="Net Sales (₹)", tickprefix="₹", tickformat=",.2f")
     fig.update_xaxes(title="Month", tickformat="%b<br>%Y", dtick="M3")
     st.plotly_chart(chart_style(fig, 410), use_container_width=True)
 
@@ -780,7 +780,7 @@ elif page == "Regional Scorecard":
             regional, x="Region", y="Net_Sales",
             color_discrete_sequence=[BLUE], title="Net Sales by Region"
         )
-        fig.update_yaxes(title="Net Sales (₹)", tickformat=".2s")
+        fig.update_yaxes(title="Net Sales (₹)", tickformat=",.2f")
         st.plotly_chart(chart_style(fig), use_container_width=True)
     with col2:
         fig = px.bar(
@@ -788,7 +788,7 @@ elif page == "Regional Scorecard":
             x="Region", y="Profit",
             color_discrete_sequence=[GREEN], title="Profit by Region"
         )
-        fig.update_yaxes(title="Profit (₹)", tickformat=".2s")
+        fig.update_yaxes(title="Profit (₹)", tickformat=",.2f")
         st.plotly_chart(chart_style(fig), use_container_width=True)
 
     st.subheader("Profit Margin by Region")
@@ -856,7 +856,7 @@ elif page == "Portfolio Mix":
         color="Profit", color_continuous_scale=PROFIT_SCALE,
         title="Profit by Product Subcategory"
     )
-    fig.update_xaxes(title="Profit (₹)", tickformat=".2s")
+    fig.update_xaxes(title="Profit (₹)", tickformat=",.2f")
     fig.update_layout(margin=dict(l=105, r=48, t=82, b=65))
     st.plotly_chart(chart_style(fig, 410), use_container_width=True)
 
