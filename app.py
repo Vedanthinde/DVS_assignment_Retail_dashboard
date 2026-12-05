@@ -7,68 +7,68 @@ from pathlib import Path
 from io import BytesIO
 
 # ============================================================
-# MOSAIC RETAIL STUDIO | Commerce Analytics Dashboard
+# RETAILIQ | Retail Business Intelligence Dashboard
 # BITS Pilani Digital - Data Visualization & Storytelling
 # Data source: BITS_Retail_Cleaned_Integrated.csv
 # ============================================================
 
 st.set_page_config(
-    page_title="Mosaic Retail Studio | Commerce Analytics",
-    page_icon="🧩",
+    page_title="RetailIQ | Retail Business Intelligence",
+    page_icon="📊",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
 # ----------------------------- THEME -----------------------------
 
-NAVY = "#342B45"
-NAVY_DARK = "#292238"
-GOLD = "#D8795B"
-BLUE = "#5277A3"
-GREEN = "#2A8C82"
-RED = "#C65D67"
-PURPLE = "#8B78A8"
-PALETTE = [BLUE, GREEN, GOLD, PURPLE, RED, "#A58A55"]
+NAVY = "#173747"
+NAVY_DARK = "#102B3A"
+GOLD = "#C4A04B"
+BLUE = "#3478B8"
+GREEN = "#26845B"
+RED = "#C94C4C"
+PURPLE = "#7866A6"
+PALETTE = [BLUE, GREEN, GOLD, PURPLE, RED, "#5B9AA0"]
 
 st.markdown(
     """
     <style>
-    .stApp { background: #FBF7F0; }
+    .stApp { background: #F7F8FA; }
     [data-testid="stSidebar"] {
-        background: #292238;
+        background: #102B3A;
     }
     [data-testid="stSidebar"] * {
-        color: #F8F2EA;
+        color: #F4F7FA;
     }
     [data-testid="stSidebar"] [data-baseweb="select"] * {
-        color: #342B45;
+        color: #173747;
     }
     .main .block-container {
         max-width: 1500px;
         padding-top: 1.5rem;
         padding-bottom: 2rem;
     }
-    h1, h2, h3 { color: #342B45; }
+    h1, h2, h3 { color: #173747; }
     [data-testid="stMetric"] {
         background: #FFFFFF;
-        border: 1px solid #E9E0D6;
-        border-top: 3px solid #D8795B;
-        border-radius: 15px;
+        border: 1px solid #E1E5EA;
+        border-top: 3px solid #C4A04B;
+        border-radius: 11px;
         padding: 15px 17px;
-        box-shadow: 0 5px 18px rgba(52,43,69,0.055);
+        box-shadow: 0 3px 10px rgba(0,0,0,0.035);
     }
-    [data-testid="stMetricLabel"] { color: #6D6472; }
+    [data-testid="stMetricLabel"] { color: #526171; }
     [data-testid="stMetricValue"] {
-        color: #342B45;
+        color: #173747;
         font-weight: 700;
     }
     div[data-testid="stPlotlyChart"] {
         background: #FFFFFF;
-        border: 1px solid #EEE6DD;
+        border: 1px solid #E7EAEE;
         border-radius: 10px;
         padding: 5px;
     }
-    hr { border-color: #E5DAD0; }
+    hr { border-color: #DDE2E7; }
     </style>
     """,
     unsafe_allow_html=True
@@ -94,3 +94,777 @@ def load_local_csv(file_path, modified_time):
     return pd.read_csv(file_path)
 
 def prepare_data(raw):
+    data = raw.copy()
+    data.columns = data.columns.astype(str).str.strip()
+
+    missing = [c for c in REQUIRED_COLUMNS if c not in data.columns]
+    if missing:
+        raise ValueError(
+            "The uploaded file is not the expected Task 2 integrated dataset. "
+            "Missing columns: " + ", ".join(missing)
+        )
+
+    numeric_columns = [
+        "Quantity", "Gross_Sales", "Discount_Amount", "Sales",
+        "Product_Cost", "Total_Cost", "Profit", "Profit_Margin",
+        "Discount_Percent", "Year", "Month", "Quarter",
+        "Unit_Price", "Unit_Cost", "Shipping_Cost", "Discount_Pct"
+    ]
+    for col in numeric_columns:
+        if col in data.columns:
+            data[col] = pd.to_numeric(data[col], errors="coerce")
+
+    data["Order_Date"] = pd.to_datetime(data["Order_Date"], errors="coerce")
+    if data["Order_Date"].isna().any():
+        raise ValueError("Order_Date contains values that could not be parsed.")
+
+    required_numeric = ["Quantity", "Sales", "Profit", "Total_Cost"]
+    if data[required_numeric].isna().any().any():
+        raise ValueError(
+            "Required financial fields contain missing or non-numeric values. "
+            "Please use the cleaned Task 2 dataset."
+        )
+
+    # Use the Task 2 prepared time fields, checking them against Order_Date.
+    data["Year"] = data["Year"].astype(int)
+    data["Month"] = data["Month"].astype(int)
+    data["Quarter"] = data["Quarter"].astype(int)
+
+    # Derive aggregate-safe measures from transaction-level values.
+    data["Loss_Making"] = data["Profit"] < 0
+    data["Discount_Band"] = pd.cut(
+        data["Discount_Percent"],
+        bins=[-0.001, 10, 20, 30, 40, np.inf],
+        labels=["0–10%", ">10–20%", ">20–30%", ">30–40%", ">40%"],
+        include_lowest=True,
+        right=True
+    )
+
+    # Stable calendar labels for monthly and quarterly visuals.
+    data["Month_Label"] = data["Month"].map({
+        1: "Jan", 2: "Feb", 3: "Mar", 4: "Apr",
+        5: "May", 6: "Jun", 7: "Jul", 8: "Aug",
+        9: "Sep", 10: "Oct", 11: "Nov", 12: "Dec"
+    })
+
+    # Recompute row-level margin from the supplied net sales and profit,
+    # avoiding reliance on a potentially differently formatted field.
+    data["Profit_Margin_Calc"] = np.where(
+        data["Sales"].ne(0),
+        data["Profit"] / data["Sales"] * 100,
+        np.nan
+    )
+
+    return data
+
+# Prefer the uploaded file, otherwise read a CSV stored beside app.py.
+st.sidebar.markdown(
+    f"""
+    <div style="padding:10px 0 8px 0;">
+      <h1 style="color:white;margin-bottom:0;">RetailIQ</h1>
+      <p style="color:#B8C9D4;">Retail Performance Intelligence</p>
+      <hr style="border-color:#526878;">
+    </div>
+    """,
+    unsafe_allow_html=True
+)
+
+st.sidebar.subheader("Data Source")
+uploaded = st.sidebar.file_uploader(
+    "Upload cleaned Task 2 CSV",
+    type=["csv"],
+    help="Upload BITS_Retail_Cleaned_Integrated.csv. Alternatively, commit it beside app.py in GitHub."
+)
+
+default_path = Path(__file__).parent / "BITS_Retail_Cleaned_Integrated.csv"
+alternate_path = Path(__file__).parent / "dashboard_data.csv"
+
+try:
+    if uploaded is not None:
+        raw_data = load_csv_bytes(uploaded.getvalue())
+        source_name = uploaded.name
+    elif default_path.exists():
+        raw_data = load_local_csv(str(default_path), default_path.stat().st_mtime)
+        source_name = default_path.name
+    elif alternate_path.exists():
+        raw_data = load_local_csv(str(alternate_path), alternate_path.stat().st_mtime)
+        source_name = alternate_path.name
+    else:
+        st.title("RetailIQ")
+        st.info(
+            "Upload your cleaned integrated Task 2 CSV in the sidebar, "
+            "or add BITS_Retail_Cleaned_Integrated.csv to the same GitHub "
+            "repository as app.py."
+        )
+        st.stop()
+
+    df = prepare_data(raw_data)
+
+except Exception as exc:
+    st.error(f"Could not load the dataset: {exc}")
+    st.stop()
+
+# -------------------------- HELPERS -----------------------------
+
+def money(value):
+    value = float(value or 0)
+    if abs(value) >= 10_000_000:
+        return f"₹{value / 10_000_000:,.2f} Cr"
+    if abs(value) >= 100_000:
+        return f"₹{value / 100_000:,.2f} L"
+    return f"₹{value:,.0f}"
+
+def pct(value):
+    return f"{value:.2f}%" if pd.notna(value) else "N/A"
+
+def chart_style(fig, height=390):
+    fig.update_layout(
+        template="plotly_white",
+        height=height,
+        font=dict(family="Arial", size=12, color="#263746"),
+        margin=dict(l=45, r=25, t=65, b=55),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
+        hoverlabel=dict(bgcolor="white"),
+        paper_bgcolor="white",
+        plot_bgcolor="white"
+    )
+    fig.update_xaxes(showgrid=False, zeroline=False)
+    fig.update_yaxes(gridcolor="#E9EDF1", zeroline=False)
+    return fig
+
+def show_kpis(data):
+    sales = data["Sales"].sum()
+    profit = data["Profit"].sum()
+    margin = profit / sales * 100 if sales else 0
+    orders = data["Order_ID"].nunique()
+    quantity = data["Quantity"].sum()
+
+    c1, c2, c3, c4, c5 = st.columns(5)
+    c1.metric("Net Sales", money(sales))
+    c2.metric("Total Profit", money(profit))
+    c3.metric("Profit Margin", pct(margin))
+    c4.metric("Orders", f"{orders:,}")
+    c5.metric("Units Sold", f"{quantity:,.0f}")
+
+def download_csv(data, filename):
+    st.download_button(
+        "Download CSV",
+        data=data.to_csv(index=False).encode("utf-8-sig"),
+        file_name=filename,
+        mime="text/csv"
+    )
+
+def safe_group(data, group_col):
+    result = (
+        data.groupby(group_col, dropna=False, as_index=False)
+        .agg(
+            Net_Sales=("Sales", "sum"),
+            Profit=("Profit", "sum"),
+            Quantity=("Quantity", "sum"),
+            Orders=("Order_ID", "nunique")
+        )
+    )
+    result["Profit_Margin"] = np.where(
+        result["Net_Sales"] != 0,
+        result["Profit"] / result["Net_Sales"] * 100,
+        np.nan
+    )
+    return result
+
+# -------------------------- SIDEBAR FILTERS -------------------------
+
+st.sidebar.subheader("Navigation")
+pages = [
+    "Executive Overview",
+    "Sales & Seasonality",
+    "Regional Analysis",
+    "Product Portfolio",
+    "Discount Strategy",
+    "Strategic Recommendations"
+]
+page = st.sidebar.radio("Choose a section", pages, label_visibility="collapsed")
+
+st.sidebar.divider()
+st.sidebar.subheader("Global Filters")
+
+years = sorted(df["Year"].dropna().unique().tolist())
+regions = sorted(df["Region"].dropna().astype(str).unique().tolist())
+categories = sorted(df["Category"].dropna().astype(str).unique().tolist())
+segments = sorted(df["Customer_Segment"].dropna().astype(str).unique().tolist())
+
+selected_years = st.sidebar.multiselect("Year", years, default=years)
+selected_regions = st.sidebar.multiselect("Region", regions, default=regions)
+selected_categories = st.sidebar.multiselect(
+    "Product Category", categories, default=categories
+)
+selected_segments = st.sidebar.multiselect(
+    "Customer Segment", segments, default=segments
+)
+
+filtered = df[
+    df["Year"].isin(selected_years)
+    & df["Region"].astype(str).isin(selected_regions)
+    & df["Category"].astype(str).isin(selected_categories)
+    & df["Customer_Segment"].astype(str).isin(selected_segments)
+].copy()
+
+st.sidebar.divider()
+st.sidebar.caption(f"Source: {source_name}")
+st.sidebar.caption("BITS Pilani Digital | Data Visualization & Storytelling")
+
+# ----------------------------- HEADER -----------------------------
+
+st.markdown(
+    """
+    <div style="
+      background:linear-gradient(120deg,#102B3A,#21495A);
+      padding:30px 34px;
+      border-bottom:5px solid #C4A04B;
+      border-radius:0 0 14px 14px;
+      color:white;
+      margin-bottom:24px;">
+      <p style="color:#E0C47A;font-size:12px;font-weight:700;letter-spacing:2px;">
+        RETAIL INTELLIGENCE · 2024–2026
+      </p>
+      <h1 style="color:white;font-size:38px;margin:0;">RetailIQ</h1>
+      <h3 style="color:white;font-weight:400;margin-top:8px;">
+        From Raw Data to Business Decisions
+      </h3>
+      <p style="color:#D5E0E7;margin-bottom:0;">
+        Strategic Business Intelligence & Financial Performance Analytics
+      </p>
+    </div>
+    """,
+    unsafe_allow_html=True
+)
+
+st.caption(
+    f"Active filters: {len(filtered):,} of {len(df):,} transactions | "
+    f"Data source: {source_name}"
+)
+
+if filtered.empty:
+    st.warning("No records match the selected filters. Select at least one value in each filter.")
+    st.stop()
+
+# ============================================================
+# PAGE 1 - EXECUTIVE OVERVIEW
+# ============================================================
+
+if page == "Executive Overview":
+    st.title("Executive Overview")
+    show_kpis(filtered)
+    st.divider()
+
+    st.header("Business Performance at a Glance")
+    annual = (
+        filtered.groupby("Year", as_index=False)
+        .agg(Net_Sales=("Sales", "sum"), Profit=("Profit", "sum"))
+        .sort_values("Year")
+    )
+
+    col1, col2 = st.columns(2)
+    with col1:
+        fig = px.bar(
+            annual, x="Year", y="Net_Sales", text_auto=".2s",
+            color_discrete_sequence=[BLUE], title="Annual Net Sales"
+        )
+        fig.update_yaxes(title="Net Sales (INR)")
+        st.plotly_chart(chart_style(fig), use_container_width=True)
+    with col2:
+        fig = px.bar(
+            annual, x="Year", y="Profit", text_auto=".2s",
+            color_discrete_sequence=[GREEN], title="Annual Profit"
+        )
+        fig.update_yaxes(title="Profit (INR)")
+        st.plotly_chart(chart_style(fig), use_container_width=True)
+
+    st.subheader("Financial Summary")
+    sales = filtered["Sales"].sum()
+    profit = filtered["Profit"].sum()
+    financial = pd.DataFrame({
+        "Measure": [
+            "Gross Sales", "Discount Amount", "Net Sales",
+            "Product Cost", "Shipping Cost", "Total Cost", "Profit",
+            "Profit Margin"
+        ],
+        "Value": [
+            money(filtered["Gross_Sales"].sum()),
+            money(filtered["Discount_Amount"].sum()),
+            money(sales),
+            money(filtered["Product_Cost"].sum()),
+            money(filtered["Shipping_Cost"].sum()),
+            money(filtered["Total_Cost"].sum()),
+            money(profit),
+            pct(profit / sales * 100 if sales else np.nan)
+        ]
+    })
+    st.dataframe(financial, use_container_width=True, hide_index=True)
+
+    st.subheader("Regional Contribution")
+    region_summary = safe_group(filtered, "Region").sort_values("Net_Sales", ascending=False)
+    fig = px.bar(
+        region_summary, x="Region", y="Net_Sales", color="Profit_Margin",
+        color_continuous_scale="RdYlGn", title="Regional Sales with Profit Margin"
+    )
+    st.plotly_chart(chart_style(fig), use_container_width=True)
+
+# ============================================================
+# PAGE 2 - SALES & SEASONALITY
+# ============================================================
+
+elif page == "Sales & Seasonality":
+    st.title("Sales & Seasonality")
+    show_kpis(filtered)
+
+    annual = (
+        filtered.groupby("Year", as_index=False)
+        .agg(Net_Sales=("Sales", "sum"), Profit=("Profit", "sum"))
+        .sort_values("Year")
+    )
+    annual["YoY_Growth_Pct"] = annual["Net_Sales"].pct_change() * 100
+
+    st.header("Annual Net Sales Comparison")
+    fig = px.bar(
+        annual, x="Year", y="Net_Sales", text_auto=".2s",
+        color_discrete_sequence=[BLUE], title="Annual Net Sales by Year"
+    )
+    st.plotly_chart(chart_style(fig), use_container_width=True)
+
+    growth = annual.dropna(subset=["YoY_Growth_Pct"])
+    if not growth.empty:
+        st.subheader("Year-on-Year Sales Growth")
+        fig = px.bar(
+            growth, x="Year", y="YoY_Growth_Pct", text_auto=".2f",
+            color="YoY_Growth_Pct", color_continuous_scale="RdYlGn",
+            title="Year-on-Year Net Sales Growth (%)"
+        )
+        fig.add_hline(y=0, line_dash="dash", line_color="#667085")
+        st.plotly_chart(chart_style(fig), use_container_width=True)
+
+    st.divider()
+    st.header("Monthly Sales Trends")
+    monthly = (
+        filtered.groupby(["Year", "Month"], as_index=False)
+        .agg(Net_Sales=("Sales", "sum"))
+    )
+    fig = px.line(
+        monthly, x="Month", y="Net_Sales", color="Year",
+        markers=True, title="Monthly Net Sales Comparison"
+    )
+    fig.update_xaxes(
+        tickmode="array", tickvals=list(range(1, 13)),
+        ticktext=["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    )
+    st.plotly_chart(chart_style(fig), use_container_width=True)
+
+    st.subheader("Quarterly Sales Comparison")
+    quarterly = (
+        filtered.groupby(["Year", "Quarter"], as_index=False)
+        .agg(Net_Sales=("Sales", "sum"))
+    )
+    fig = px.bar(
+        quarterly, x="Quarter", y="Net_Sales", color="Year",
+        barmode="group", title="Quarterly Net Sales by Year"
+    )
+    fig.update_xaxes(
+        tickmode="array", tickvals=[1, 2, 3, 4],
+        ticktext=["Q1", "Q2", "Q3", "Q4"]
+    )
+    st.plotly_chart(chart_style(fig), use_container_width=True)
+
+    st.subheader("Annual Sales and Growth Table")
+    st.dataframe(annual, use_container_width=True, hide_index=True)
+    download_csv(annual, "RetailIQ_Annual_Sales.csv")
+
+    st.info(
+        "The supplied dataset includes transactions across all three calendar "
+        "years. Interpret annual comparisons alongside transaction counts and "
+        "the date coverage shown in the source data."
+    )
+
+# ============================================================
+# PAGE 3 - REGIONAL ANALYSIS
+# ============================================================
+
+elif page == "Regional Analysis":
+    st.title("Regional Sales & Profitability")
+    show_kpis(filtered)
+
+    regional = safe_group(filtered, "Region").sort_values("Net_Sales", ascending=False)
+
+    col1, col2 = st.columns(2)
+    with col1:
+        fig = px.bar(
+            regional, x="Region", y="Net_Sales", text_auto=".2s",
+            color_discrete_sequence=[BLUE], title="Net Sales by Region"
+        )
+        st.plotly_chart(chart_style(fig), use_container_width=True)
+    with col2:
+        fig = px.bar(
+            regional.sort_values("Profit", ascending=False),
+            x="Region", y="Profit", text_auto=".2s",
+            color_discrete_sequence=[GREEN], title="Profit by Region"
+        )
+        st.plotly_chart(chart_style(fig), use_container_width=True)
+
+    st.subheader("Profit Margin by Region")
+    fig = px.bar(
+        regional.sort_values("Profit_Margin"),
+        x="Profit_Margin", y="Region", orientation="h",
+        text="Profit_Margin", color="Profit_Margin",
+        color_continuous_scale="RdYlGn",
+        title="Regional Profit Margin (%)"
+    )
+    fig.update_traces(texttemplate="%{text:.2f}%", textposition="outside")
+    st.plotly_chart(chart_style(fig), use_container_width=True)
+
+    st.subheader("Regional Sales vs Profit")
+    fig = px.scatter(
+        regional, x="Net_Sales", y="Profit", size="Quantity",
+        color="Region", hover_name="Region",
+        title="Regional Sales and Profit Relationship"
+    )
+    st.plotly_chart(chart_style(fig), use_container_width=True)
+
+    st.subheader("Regional Performance Table")
+    st.dataframe(regional, use_container_width=True, hide_index=True)
+    download_csv(regional, "RetailIQ_Regional_Performance.csv")
+
+# ============================================================
+# PAGE 4 - PRODUCT PORTFOLIO
+# ============================================================
+
+elif page == "Product Portfolio":
+    st.title("Product Portfolio")
+    show_kpis(filtered)
+
+    category = safe_group(filtered, "Category").sort_values("Net_Sales", ascending=False)
+    st.header("Category Performance")
+
+    col1, col2 = st.columns(2)
+    with col1:
+        fig = px.bar(
+            category, x="Category", y="Net_Sales", text_auto=".2s",
+            color_discrete_sequence=[BLUE], title="Net Sales by Category"
+        )
+        st.plotly_chart(chart_style(fig), use_container_width=True)
+    with col2:
+        fig = px.bar(
+            category, x="Category", y="Profit", text_auto=".2s",
+            color_discrete_sequence=[GREEN], title="Profit by Category"
+        )
+        st.plotly_chart(chart_style(fig), use_container_width=True)
+
+    st.subheader("Category Profit Margin")
+    fig = px.bar(
+        category, x="Category", y="Profit_Margin",
+        color="Profit_Margin", color_continuous_scale="RdYlGn",
+        title="Profit Margin by Category (%)"
+    )
+    st.plotly_chart(chart_style(fig), use_container_width=True)
+
+    st.subheader("Subcategory Profitability")
+    subcategory = safe_group(filtered, "Subcategory").sort_values("Profit")
+    fig = px.bar(
+        subcategory, x="Profit", y="Subcategory", orientation="h",
+        color="Profit", color_continuous_scale="RdYlGn",
+        title="Profit by Product Subcategory"
+    )
+    st.plotly_chart(chart_style(fig), use_container_width=True)
+
+    st.subheader("Product Category and Subcategory Tables")
+    tab1, tab2 = st.tabs(["Category", "Subcategory"])
+    with tab1:
+        st.dataframe(category, use_container_width=True, hide_index=True)
+        download_csv(category, "RetailIQ_Category_Performance.csv")
+    with tab2:
+        st.dataframe(subcategory, use_container_width=True, hide_index=True)
+        download_csv(subcategory, "RetailIQ_Subcategory_Performance.csv")
+
+    st.divider()
+    st.subheader("Customer Segment Contribution")
+    segment = safe_group(filtered, "Customer_Segment")
+    fig = px.bar(
+        segment, x="Customer_Segment", y="Net_Sales",
+        color="Profit_Margin", color_continuous_scale="RdYlGn",
+        title="Net Sales by Customer Segment"
+    )
+    st.plotly_chart(chart_style(fig), use_container_width=True)
+
+# ============================================================
+# PAGE 5 - DISCOUNT STRATEGY
+# ============================================================
+
+elif page == "Discount Strategy":
+    st.title("Discount Strategy & Profitability")
+    show_kpis(filtered)
+
+    discount = (
+        filtered.groupby("Discount_Band", observed=False, as_index=False)
+        .agg(
+            Transactions=("Order_ID", "nunique"),
+            Net_Sales=("Sales", "sum"),
+            Profit=("Profit", "sum"),
+            Loss_Transactions=("Loss_Making", "sum"),
+            Average_Discount=("Discount_Percent", "mean")
+        )
+    )
+    discount["Profit_Margin"] = np.where(
+        discount["Net_Sales"].ne(0),
+        discount["Profit"] / discount["Net_Sales"] * 100,
+        np.nan
+    )
+    discount = discount.dropna(subset=["Discount_Band"])
+
+    st.header("Sales and Profit by Discount Band")
+    col1, col2 = st.columns(2)
+    with col1:
+        fig = px.bar(
+            discount, x="Discount_Band", y="Net_Sales",
+            color_discrete_sequence=[BLUE], title="Net Sales by Discount Band"
+        )
+        st.plotly_chart(chart_style(fig), use_container_width=True)
+    with col2:
+        fig = px.bar(
+            discount, x="Discount_Band", y="Profit",
+            color_discrete_sequence=[GREEN], title="Profit by Discount Band"
+        )
+        st.plotly_chart(chart_style(fig), use_container_width=True)
+
+    st.subheader("Profit Margin by Discount Band")
+    fig = px.bar(
+        discount, x="Discount_Band", y="Profit_Margin",
+        text="Profit_Margin", color="Profit_Margin",
+        color_continuous_scale="RdYlGn",
+        title="Profit Margin by Discount Band (%)"
+    )
+    fig.update_traces(texttemplate="%{text:.2f}%", textposition="outside")
+    st.plotly_chart(chart_style(fig), use_container_width=True)
+
+    st.divider()
+    st.header("Discount vs Transaction Profit")
+    fig = px.scatter(
+        filtered, x="Discount_Percent", y="Profit",
+        color="Category", hover_data=["Order_ID", "Sales", "Quantity"],
+        title="Transaction-Level Discount vs Profit"
+    )
+    fig.add_hline(
+        y=0, line_dash="dash", line_color=RED,
+        annotation_text="Zero-profit reference"
+    )
+    fig.update_xaxes(title="Discount (%)")
+    fig.update_yaxes(title="Transaction Profit (INR)")
+    st.plotly_chart(chart_style(fig, height=440), use_container_width=True)
+
+    st.subheader("Loss-Making Transactions by Discount Band")
+    loss = (
+        filtered.groupby("Discount_Band", observed=False, as_index=False)
+        .agg(
+            Loss_Transactions=("Loss_Making", "sum"),
+            Total_Transactions=("Order_ID", "nunique")
+        )
+    )
+    loss = loss[loss["Total_Transactions"] > 0].copy()
+    loss["Loss_Percentage"] = (
+        loss["Loss_Transactions"] / loss["Total_Transactions"] * 100
+    )
+    fig = px.bar(
+        loss, x="Discount_Band", y="Loss_Percentage",
+        text="Loss_Percentage", color_discrete_sequence=[RED],
+        title="Share of Loss-Making Transactions by Discount Band (%)"
+    )
+    fig.update_traces(texttemplate="%{text:.1f}%", textposition="outside")
+    st.plotly_chart(chart_style(fig), use_container_width=True)
+
+    st.subheader("Discount Analysis Table")
+    st.dataframe(discount, use_container_width=True, hide_index=True)
+    download_csv(discount, "RetailIQ_Discount_Analysis.csv")
+
+    st.info(
+        "These visuals show associations in the observed transactions. "
+        "They do not prove that discounts alone caused a change in sales or profit."
+    )
+
+# ============================================================
+# PAGE 6 - STORYTELLING & RECOMMENDATIONS
+# ============================================================
+
+elif page == "Strategic Recommendations":
+    st.title("Business Insights & Strategic Recommendations")
+    show_kpis(filtered)
+
+    st.header("Evidence-Based Business Insights")
+    insights = []
+
+    # Insight 1: annual sales movement
+    annual = (
+        filtered.groupby("Year", as_index=False)
+        .agg(Net_Sales=("Sales", "sum"))
+        .sort_values("Year")
+    )
+    if len(annual) >= 2:
+        first = annual.iloc[0]
+        last = annual.iloc[-1]
+        if first["Net_Sales"] != 0:
+            growth = (last["Net_Sales"] / first["Net_Sales"] - 1) * 100
+            movement = "increased" if growth > 0 else "decreased" if growth < 0 else "was unchanged"
+            insights.append((
+                "Sales trend",
+                f"Net sales {movement} by {abs(growth):.2f}% from "
+                f"{int(first['Year'])} to {int(last['Year'])}.",
+                "This indicates a change in overall sales performance. "
+                "Management should review demand, product mix and pricing "
+                "alongside the annual totals."
+            ))
+
+    # Insight 2: region sales and margin comparison
+    regional = safe_group(filtered, "Region")
+    if not regional.empty:
+        top_sales = regional.loc[regional["Net_Sales"].idxmax()]
+        valid_margin = regional.dropna(subset=["Profit_Margin"])
+        if not valid_margin.empty:
+            top_margin = valid_margin.loc[valid_margin["Profit_Margin"].idxmax()]
+            low_margin = valid_margin.loc[valid_margin["Profit_Margin"].idxmin()]
+            insights.append((
+                "Regional performance",
+                f"{top_sales['Region']} generated the highest net sales "
+                f"({money(top_sales['Net_Sales'])}). The highest margin was "
+                f"{top_margin['Region']} ({top_margin['Profit_Margin']:.2f}%), "
+                f"while the lowest was {low_margin['Region']} "
+                f"({low_margin['Profit_Margin']:.2f}%).",
+                "The region with the highest sales need not have the highest "
+                "profit margin. Management should compare regional costs, "
+                "discounts and product mix."
+            ))
+
+    # Insight 3: category mix
+    category = safe_group(filtered, "Category")
+    if not category.empty:
+        top_cat_sales = category.loc[category["Net_Sales"].idxmax()]
+        low_cat_profit = category.loc[category["Profit"].idxmin()]
+        insights.append((
+            "Product portfolio",
+            f"{top_cat_sales['Category']} contributed the highest net sales "
+            f"({money(top_cat_sales['Net_Sales'])}). "
+            f"{low_cat_profit['Category']} had the lowest category profit "
+            f"({money(low_cat_profit['Profit'])}).",
+            "Sales contribution and profit contribution should be reviewed "
+            "together before changing product assortment or promotional focus."
+        ))
+
+    # Insight 4: discount band profitability
+    discount = (
+        filtered.groupby("Discount_Band", observed=False, as_index=False)
+        .agg(Net_Sales=("Sales", "sum"), Profit=("Profit", "sum"))
+    )
+    discount["Profit_Margin"] = np.where(
+        discount["Net_Sales"].ne(0),
+        discount["Profit"] / discount["Net_Sales"] * 100,
+        np.nan
+    )
+    discount = discount.dropna(subset=["Discount_Band", "Profit_Margin"])
+    if not discount.empty:
+        best_band = discount.loc[discount["Profit_Margin"].idxmax()]
+        low_band = discount.loc[discount["Profit_Margin"].idxmin()]
+        insights.append((
+            "Discount and profitability",
+            f"The {best_band['Discount_Band']} discount band had the highest "
+            f"margin ({best_band['Profit_Margin']:.2f}%), while the "
+            f"{low_band['Discount_Band']} band had the lowest "
+            f"({low_band['Profit_Margin']:.2f}%).",
+            "This pattern supports reviewing discount levels against "
+            "profitability. It does not establish that discounting caused "
+            "the margin differences."
+        ))
+
+    # Insight 5: loss-making share
+    loss_count = int(filtered["Loss_Making"].sum())
+    loss_pct = loss_count / len(filtered) * 100 if len(filtered) else 0
+    insights.append((
+        "Loss-making transactions",
+        f"{loss_count:,} of {len(filtered):,} transactions "
+        f"({loss_pct:.2f}%) generated negative profit.",
+        "Management should examine the product, region, discount and cost "
+        "characteristics of loss-making transactions."
+    ))
+
+    for i, (title, evidence, implication) in enumerate(insights, start=1):
+        with st.container(border=True):
+            st.subheader(f"Insight {i}: {title}")
+            st.write("**Evidence:** " + evidence)
+            st.write("**Business implication:** " + implication)
+
+    st.divider()
+    st.header("Two Management Recommendations")
+
+    # Recommendation 1: weakest region by aggregate margin
+    if not regional.empty:
+        region_margin = regional.dropna(subset=["Profit_Margin"])
+        if not region_margin.empty:
+            weakest_region = region_margin.loc[region_margin["Profit_Margin"].idxmin()]
+            with st.container(border=True):
+                st.subheader("1. Conduct a regional profitability review")
+                st.write(
+                    f"**Evidence:** {weakest_region['Region']} has the lowest "
+                    f"observed regional profit margin "
+                    f"({weakest_region['Profit_Margin']:.2f}%)."
+                )
+                st.write(
+                    "**Action:** Review the region's discount levels, product "
+                    "mix, shipping costs and pricing before making operational changes."
+                )
+                st.write(
+                    "**Expected benefit:** Identify specific cost or pricing "
+                    "opportunities that may improve regional profitability."
+                )
+
+    # Recommendation 2: weakest discount band by margin
+    if not discount.empty:
+        weakest_band = discount.loc[discount["Profit_Margin"].idxmin()]
+        with st.container(border=True):
+            st.subheader("2. Introduce profitability checks for discounts")
+            st.write(
+                f"**Evidence:** The {weakest_band['Discount_Band']} discount "
+                f"band has the lowest observed margin "
+                f"({weakest_band['Profit_Margin']:.2f}%)."
+            )
+            st.write(
+                "**Action:** Review approval thresholds for larger discounts "
+                "and require a margin check for transactions above the chosen threshold."
+            )
+            st.write(
+                "**Expected benefit:** Reduce potentially unprofitable discounting "
+                "while monitoring sales volume and customer demand."
+            )
+
+    st.caption(
+        "Recommendations are proposals based on descriptive analysis. "
+        "Validate transaction costs and test policy changes before implementation."
+    )
+
+    st.divider()
+    st.header("Analysis Limitations")
+    st.markdown(
+        """
+        - Findings are based on the supplied 2024–2026 transaction dataset.
+        - Annual totals should be interpreted alongside the number of transactions
+          and date coverage in each year.
+        - Discount-profit associations are descriptive and do not establish causation.
+        - IQR-flagged observations were retained in the supplied Task 2 dataset;
+          unusual values may require business review.
+        - Profitability depends on the cost and shipping-cost assumptions supplied
+          in the integrated dataset.
+        """
+    )
+
+# ----------------------------- FOOTER -----------------------------
+
+st.divider()
+st.subheader("Export Filtered Data")
+download_csv(filtered, "RetailIQ_Filtered_Transactions.csv")
+st.caption(
+    "RetailIQ | BITS Pilani Digital | Data Visualization & Storytelling "
+    "| Source: Task 2 cleaned and integrated retail dataset."
+)
