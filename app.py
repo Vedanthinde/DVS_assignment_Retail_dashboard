@@ -37,44 +37,44 @@ st.set_page_config(
 
 # ----------------------------- THEME -----------------------------
 
-# Emerald & Lime: fresh, energetic and presentation-ready.
-INK = "#12352B"
-INK_DARK = "#064E3B"
-OBSIDIAN = "#064E3B"
-SLATE = "#047857"
-LIME = "#A3E635"
-GOLD = LIME
-BLUE = "#0D9488"       # slate blue for sales
-GREEN = "#10B981"      # muted sage for profit
-RED = "#DC6B5D"        # restrained terracotta for losses
-PURPLE = "#8B5CF6"     # muted stone-lilac for secondary series
-PALETTE = [BLUE, GREEN, LIME, PURPLE, RED, "#86A99A"]
+# Burgundy & Champagne: refined, premium and presentation-ready.
+INK = "#321526"
+INK_DARK = "#581C35"
+BURGUNDY = "#581C35"
+WINE = "#8B2942"
+CHAMPAGNE = "#D6B77A"
+GOLD = CHAMPAGNE
+BLUE = "#8B2942"       # burgundy for sales
+GREEN = "#25836D"      # green for profit
+RED = "#C96B62"        # coral red for losses
+PURPLE = "#9B7A9E"     # muted mauve for secondary series
+PALETTE = [BLUE, GREEN, CHAMPAGNE, PURPLE, RED, "#B89A9A"]
 
 PROFIT_SCALE = [
-    [0.0, "#DC6B5D"],
-    [0.5, "#F3FAF5"],
-    [1.0, "#10B981"]
+    [0.0, "#C96B62"],
+    [0.5, "#FAF7F2"],
+    [1.0, "#25836D"]
 ]
 SEQUENTIAL_SCALE = [
-    [0.0, "#F3FAF5"],
-    [0.5, "#A7DFAF"],
-    [1.0, "#047857"]
+    [0.0, "#FAF7F2"],
+    [0.5, "#DCC9B5"],
+    [1.0, "#8B2942"]
 ]
 
 st.markdown(
     """
     <style>
     :root {
-        --page-bg: #F3FAF5;
+        --page-bg: #FAF7F2;
         --surface: #FFFFFF;
-        --ink: #12352B;
-        --muted: #668174;
-        --line: #DCEBE2;
-        --accent: #A3E635;
+        --ink: #321526;
+        --muted: #887783;
+        --line: #E9E0D9;
+        --accent: #D6B77A;
     }
     .stApp, [data-testid="stAppViewContainer"] {
-        background: #F3FAF5;
-        color: #12352B;
+        background: #FAF7F2;
+        color: #321526;
     }
     .main .block-container {
         width: 100%; max-width: 1680px;
@@ -82,23 +82,23 @@ st.markdown(
         overflow: visible;
     }
     [data-testid="stSidebar"] {
-        background: #064E3B;
-        border-right: 1px solid #0B6249;
+        background: #581C35;
+        border-right: 1px solid #713049;
     }
     [data-testid="stSidebar"] > div:first-child {
-        background: #064E3B; height: 100vh;
+        background: #581C35; height: 100vh;
         overflow-y: auto !important; overflow-x: hidden !important;
-        scrollbar-width: thin; scrollbar-color: #A3E635 #07563F;
+        scrollbar-width: thin; scrollbar-color: #D6B77A #4A1B2D;
     }
-    [data-testid="stSidebar"] * { color: #F4FFF7; }
-    [data-testid="stSidebar"] [data-baseweb="select"] * { color: #12352B; }
+    [data-testid="stSidebar"] * { color: #FFFDFC; }
+    [data-testid="stSidebar"] [data-baseweb="select"] * { color: #321526; }
     [data-testid="stSidebar"] [data-testid="stFileUploader"] {
         background: rgba(255,255,255,0.055);
         border: 1px solid rgba(255,255,255,0.16);
         border-radius: 12px; padding: 9px;
     }
     [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
-    [data-testid="stSidebar"] label { color: #CDE9D7; }
+    [data-testid="stSidebar"] label { color: #EADDE1; }
     [data-testid="stSidebar"] [role="radiogroup"] label {
         border-radius: 9px; padding: 6px 8px; margin: 2px 0;
     }
@@ -106,48 +106,48 @@ st.markdown(
         background: rgba(198,164,106,0.15);
     }
     html, body, [data-testid="stAppViewContainer"] {
-        scrollbar-width: thin; scrollbar-color: #A99B83 #DCEBE2;
+        scrollbar-width: thin; scrollbar-color: #C6B08C #E9E0D9;
         scroll-behavior: smooth;
     }
     ::-webkit-scrollbar { width: 13px; height: 13px; }
-    ::-webkit-scrollbar-track { background: #DCEBE2; border-radius: 10px; }
+    ::-webkit-scrollbar-track { background: #E9E0D9; border-radius: 10px; }
     ::-webkit-scrollbar-thumb {
-        background: #A99B83; border: 3px solid #DCEBE2;
+        background: #C6B08C; border: 3px solid #E9E0D9;
         border-radius: 10px; min-height: 38px;
     }
-    ::-webkit-scrollbar-thumb:hover { background: #A3E635; }
-    [data-testid="stSidebar"] ::-webkit-scrollbar-track { background: #07563F; }
+    ::-webkit-scrollbar-thumb:hover { background: #D6B77A; }
+    [data-testid="stSidebar"] ::-webkit-scrollbar-track { background: #4A1B2D; }
     [data-testid="stSidebar"] ::-webkit-scrollbar-thumb {
-        background: #A3E635; border: 3px solid #07563F; border-radius: 10px;
+        background: #D6B77A; border: 3px solid #4A1B2D; border-radius: 10px;
     }
-    h1, h2, h3, h4 { color: #12352B; letter-spacing: -0.025em; }
+    h1, h2, h3, h4 { color: #321526; letter-spacing: -0.025em; }
     h1 { font-weight: 780 !important; }
     h2, h3 { font-weight: 700 !important; }
-    p, li { color: #385348; line-height: 1.6; }
-    [data-testid="stCaptionContainer"] { color: #668174; font-size: 0.88rem; }
+    p, li { color: #594653; line-height: 1.6; }
+    [data-testid="stCaptionContainer"] { color: #887783; font-size: 0.88rem; }
     [data-testid="stMetric"] {
-        background: #FFFFFF; border: 1px solid #DCEBE2;
-        border-top: 4px solid #A3E635; border-radius: 15px;
+        background: #FFFFFF; border: 1px solid #E9E0D9;
+        border-top: 4px solid #D6B77A; border-radius: 15px;
         padding: 17px 19px; box-shadow: 0 7px 22px rgba(32,35,41,0.055);
         min-height: 112px;
     }
-    [data-testid="stMetricLabel"] { color: #668174; font-weight: 650; }
-    [data-testid="stMetricValue"] { color: #12352B; font-weight: 780; }
+    [data-testid="stMetricLabel"] { color: #887783; font-weight: 650; }
+    [data-testid="stMetricValue"] { color: #321526; font-weight: 780; }
     div[data-testid="stPlotlyChart"] {
-        background: #FFFFFF; border: 1px solid #DCEBE2;
+        background: #FFFFFF; border: 1px solid #E9E0D9;
         border-radius: 15px; padding: 10px;
         box-shadow: 0 6px 20px rgba(32,35,41,0.045); max-width: 100%;
     }
     [data-testid="stDataFrame"], [data-testid="stTable"] {
-        border: 1px solid #DCEBE2; border-radius: 12px;
+        border: 1px solid #E9E0D9; border-radius: 12px;
         max-width: 100%; background: #FFFFFF;
     }
-    hr { border-color: #DCEBE2; margin: 1.45rem 0; }
+    hr { border-color: #E9E0D9; margin: 1.45rem 0; }
     button[kind="secondary"], .stDownloadButton button {
         border-radius: 10px; border: 1px solid #D8D1C4;
     }
     .stButton button[kind="primary"] {
-        background: #047857; border-color: #047857;
+        background: #8B2942; border-color: #8B2942;
     }
     [data-testid="stHorizontalBlock"], [data-testid="column"] { min-width: 0; }
     [data-testid="stAlert"] { border-radius: 12px; }
@@ -243,13 +243,13 @@ def prepare_data(raw):
 st.sidebar.markdown(
     f"""
     <div style="padding:12px 0 10px 0;">
-      <div style="font-size:11px;letter-spacing:2px;font-weight:800;color:#A3E635;">
+      <div style="font-size:11px;letter-spacing:2px;font-weight:800;color:#D6B77A;">
         BITS DIGITAL · 2026
       </div>
       <h1 style="color:#FFF9F5;font-size:27px;margin:5px 0 2px 0;">RetailScope</h1>
       <p style="color:#DCE9E2;font-size:13px;margin:0;">Performance &amp; Decision Analytics</p>
       <p style="color:#DCE9E2;font-size:11px;margin:5px 0 0 0;">Developed by Vedant Hinde</p>
-      <div style="height:3px;background:linear-gradient(90deg,#A3E635,#10B981,#0D9488);
+      <div style="height:3px;background:linear-gradient(90deg,#D6B77A,#25836D,#8B2942);
       border-radius:5px;margin-top:16px;"></div>
     </div>
     """,
@@ -305,43 +305,44 @@ def pct(value):
     return f"{value:.2f}%" if pd.notna(value) else "N/A"
 
 def chart_style(fig, height=365):
-    """Apply the Emerald & Lime visual system to every chart."""
+    """Apply the Burgundy & Champagne visual system to every chart."""
     fig.update_layout(
         template="plotly_white",
         height=height,
-        font=dict(family="Aptos, Arial, sans-serif", size=12, color="#385348"),
+        font=dict(family="Aptos, Arial, sans-serif", size=12, color="#594653"),
         title=dict(
             x=0.035, y=0.985, xanchor="left", yanchor="top",
-            font=dict(size=16, color="#12352B")
+            font=dict(size=16, color="#321526")
         ),
-        margin=dict(l=76, r=52, t=100, b=76),
+        margin=dict(l=82, r=58, t=96, b=78),
         legend=dict(
             orientation="h", yanchor="bottom", y=1.035, x=0.025,
-            title_text="", bgcolor="rgba(243,240,233,0.92)",
-            borderwidth=0, font=dict(size=11, color="#668174"),
+            title_text="", bgcolor="rgba(250,247,242,0.96)",
+            borderwidth=0, font=dict(size=11, color="#887783"),
             itemwidth=75
         ),
         colorway=PALETTE,
         hoverlabel=dict(
-            bgcolor="#12352B", bordercolor="#A3E635",
+            bgcolor="#321526", bordercolor="#D6B77A",
             font=dict(color="#FFFFFF", size=12)
         ),
         paper_bgcolor="#FFFFFF",
         plot_bgcolor="#FFFFFF",
-        bargap=0.30,
+        bargap=0.32,
+        hovermode="closest",
         uniformtext_minsize=9,
         uniformtext_mode="hide"
     )
     fig.update_xaxes(
         showgrid=False, zeroline=False, automargin=True,
-        linecolor="#DCEBE2", tickfont=dict(color="#668174", size=10),
-        title_font=dict(color="#385348", size=11),
+        linecolor="#E9E0D9", tickfont=dict(color="#887783", size=10),
+        title_font=dict(color="#594653", size=11),
         ticklabeloverflow="allow"
     )
     fig.update_yaxes(
         gridcolor="#EEEAE2", gridwidth=1, zeroline=False, automargin=True,
-        tickfont=dict(color="#668174", size=10),
-        title_font=dict(color="#385348", size=11),
+        tickfont=dict(color="#887783", size=10),
+        title_font=dict(color="#594653", size=11),
         ticklabeloverflow="allow"
     )
     fig.update_layout(legend_title_text="")
@@ -482,7 +483,7 @@ st.sidebar.caption("BITS Pilani Digital | Assignment 1")
 
 st.markdown(
     """
-    <div style="background:linear-gradient(118deg,#064E3B 0%,#343A42 62%,#047857 100%);
+    <div style="background:linear-gradient(118deg,#581C35 0%,#713049 58%,#8B2942 100%);
       padding:30px 34px 27px 34px;border-radius:18px;border:1px solid rgba(255,255,255,0.16);
       box-shadow:0 12px 30px rgba(24,59,53,0.13);color:#FFF9F5;margin-bottom:20px;
       position:relative;overflow:hidden;">
@@ -502,7 +503,7 @@ st.markdown(
           <div style="font-size:11px;color:#E7F0EA;">Retail transaction dataset</div>
         </div>
       </div>
-      <div style="height:4px;background:linear-gradient(90deg,#A3E635 0%,#0D9488 52%,#10B981 100%);
+      <div style="height:4px;background:linear-gradient(90deg,#D6B77A 0%,#C7A6A0 52%,#25836D 100%);
         border-radius:5px;margin-top:22px;"></div>
     </div>
     """,
@@ -524,6 +525,17 @@ st.caption(
     f"Active filters: {active_filter_text} | "
     f"{len(filtered):,} of {len(df):,} transactions | Data source: {source_name}"
 )
+
+with st.expander("How to read this dashboard", expanded=False):
+    st.markdown(
+        """
+        - **Net Sales** represents sales after discounts, as recorded in the integrated dataset.
+        - **Profit** and **Profit Margin** show the profitability outcome using the supplied cost fields.
+        - **Regional and product comparisons** help identify where revenue is generated and where margins differ.
+        - **Discount analysis** describes observed relationships; it does not prove that discounts caused a profit change.
+        - Use the global filters in the sidebar to keep comparisons consistent across all six sections.
+        """
+    )
 
 if filtered.empty:
     st.warning("No records match the selected filters. Select at least one value in each filter.")
@@ -593,9 +605,9 @@ if page == "Performance Pulse":
             lambda value: f"₹{value:,.2f}M"
         )
         category_colors = {
-            "Technology": "#064E3B",
-            "Furniture": "#A3E635",
-            "Office Supplies": "#10B981"
+            "Technology": "#581C35",
+            "Furniture": "#D6B77A",
+            "Office Supplies": "#25836D"
         }
         fig = px.bar(
             category_plot, x="Net_Sales_M", y="Category",
@@ -613,7 +625,7 @@ if page == "Performance Pulse":
             title="Net Sales (₹ millions)",
             tickformat=",.2f", ticksuffix="M",
             range=[0, max_sales_m * 1.22],
-            showgrid=True, gridcolor="#E1EEE6", zeroline=False
+            showgrid=True, gridcolor="#EFE7DF", zeroline=False
         )
         fig.update_yaxes(title="Product category", automargin=True)
         fig.update_layout(
@@ -648,10 +660,10 @@ if page == "Performance Pulse":
     for col, (heading, message) in zip(st.columns(3, gap="medium"), insight_cards):
         with col:
             st.markdown(
-                f"""<div style="background:#EEF3EE;border-left:4px solid #0D9488;
+                f"""<div style="background:#EEF3EE;border-left:4px solid #8B2942;
                 border-radius:10px;padding:16px 17px;min-height:112px;">
-                <div style="font-size:12px;font-weight:700;color:#0D9488;">{heading}</div>
-                <div style="font-size:13px;color:#385348;margin-top:9px;line-height:1.55;">{message}</div>
+                <div style="font-size:12px;font-weight:700;color:#8B2942;">{heading}</div>
+                <div style="font-size:13px;color:#594653;margin-top:9px;line-height:1.55;">{message}</div>
                 </div>""",
                 unsafe_allow_html=True
             )
