@@ -1,3 +1,19 @@
+"""
+Retail Sales & Profitability Insights
+BITS Pilani Digital | Data Visualization & Storytelling
+
+Interactive dashboard for the cleaned 2024–2026 retail dataset.
+Run locally with: streamlit run app.py
+
+Pages:
+1. Executive Overview
+2. Sales & Seasonality
+3. Regional Sales & Profitability
+4. Product Portfolio
+5. Discount Strategy & Profitability
+6. Business Insights & Strategic Recommendations
+"""
+
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -7,68 +23,68 @@ from pathlib import Path
 from io import BytesIO
 
 # ============================================================
-# RETAILIQ | Retail Business Intelligence Dashboard
-# BITS Pilani Digital - Data Visualization & Storytelling
+# RETAIL SALES & PROFITABILITY INSIGHTS | BITS PILANI DIGITAL ASSIGNMENT
+# Assignment: Data Visualization & Storytelling
 # Data source: BITS_Retail_Cleaned_Integrated.csv
 # ============================================================
 
 st.set_page_config(
-    page_title="RetailIQ | Retail Business Intelligence",
-    page_icon="📊",
+    page_title="Retail Sales & Profitability Insights",
+    page_icon="📈",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
 # ----------------------------- THEME -----------------------------
 
-NAVY = "#173747"
-NAVY_DARK = "#102B3A"
-GOLD = "#C4A04B"
-BLUE = "#3478B8"
-GREEN = "#26845B"
-RED = "#C94C4C"
-PURPLE = "#7866A6"
-PALETTE = [BLUE, GREEN, GOLD, PURPLE, RED, "#5B9AA0"]
+NAVY = "#30243D"
+NAVY_DARK = "#211A2B"
+GOLD = "#D8795B"
+BLUE = "#477F9B"
+GREEN = "#2A8C82"
+RED = "#C45D68"
+PURPLE = "#8B78A8"
+PALETTE = [BLUE, GREEN, GOLD, PURPLE, RED, "#C5A46D"]
 
 st.markdown(
     """
     <style>
-    .stApp { background: #F7F8FA; }
+    .stApp { background: #FBF7F0; }
     [data-testid="stSidebar"] {
-        background: #102B3A;
+        background: #211A2B;
     }
     [data-testid="stSidebar"] * {
-        color: #F4F7FA;
+        color: #F8F3EC;
     }
     [data-testid="stSidebar"] [data-baseweb="select"] * {
-        color: #173747;
+        color: #30243D;
     }
     .main .block-container {
         max-width: 1500px;
         padding-top: 1.5rem;
         padding-bottom: 2rem;
     }
-    h1, h2, h3 { color: #173747; }
+    h1, h2, h3 { color: #30243D; }
     [data-testid="stMetric"] {
         background: #FFFFFF;
-        border: 1px solid #E1E5EA;
-        border-top: 3px solid #C4A04B;
+        border: 1px solid #E8DED3;
+        border-top: 4px solid #D8795B;
         border-radius: 11px;
         padding: 15px 17px;
-        box-shadow: 0 3px 10px rgba(0,0,0,0.035);
+        box-shadow: 0 5px 16px rgba(48,36,61,0.07);
     }
-    [data-testid="stMetricLabel"] { color: #526171; }
+    [data-testid="stMetricLabel"] { color: #746A76; }
     [data-testid="stMetricValue"] {
-        color: #173747;
+        color: #30243D;
         font-weight: 700;
     }
     div[data-testid="stPlotlyChart"] {
         background: #FFFFFF;
-        border: 1px solid #E7EAEE;
+        border: 1px solid #E8DED3;
         border-radius: 10px;
         padding: 5px;
     }
-    hr { border-color: #DDE2E7; }
+    hr { border-color: #E8DED3; }
     </style>
     """,
     unsafe_allow_html=True
@@ -161,9 +177,9 @@ def prepare_data(raw):
 st.sidebar.markdown(
     f"""
     <div style="padding:10px 0 8px 0;">
-      <h1 style="color:white;margin-bottom:0;">RetailIQ</h1>
-      <p style="color:#B8C9D4;">Retail Performance Intelligence</p>
-      <hr style="border-color:#526878;">
+      <h1 style="color:white;margin-bottom:0;">Retail Insights</h1>
+      <p style="color:#D7C9D9;">Sales &amp; Profitability Analytics</p>
+      <hr style="border-color:#6D5B72;">
     </div>
     """,
     unsafe_allow_html=True
@@ -190,7 +206,7 @@ try:
         raw_data = load_local_csv(str(alternate_path), alternate_path.stat().st_mtime)
         source_name = alternate_path.name
     else:
-        st.title("RetailIQ")
+        st.title("Retail Sales & Profitability Insights")
         st.info(
             "Upload your cleaned integrated Task 2 CSV in the sidebar, "
             "or add BITS_Retail_Cleaned_Integrated.csv to the same GitHub "
@@ -221,7 +237,7 @@ def chart_style(fig, height=390):
     fig.update_layout(
         template="plotly_white",
         height=height,
-        font=dict(family="Arial", size=12, color="#263746"),
+        font=dict(family="Arial", size=12, color="#3C3441"),
         margin=dict(l=45, r=25, t=65, b=55),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
         hoverlabel=dict(bgcolor="white"),
@@ -229,7 +245,7 @@ def chart_style(fig, height=390):
         plot_bgcolor="white"
     )
     fig.update_xaxes(showgrid=False, zeroline=False)
-    fig.update_yaxes(gridcolor="#E9EDF1", zeroline=False)
+    fig.update_yaxes(gridcolor="#EFE8E1", zeroline=False)
     return fig
 
 def show_kpis(data):
@@ -317,21 +333,21 @@ st.sidebar.caption("BITS Pilani Digital | Data Visualization & Storytelling")
 st.markdown(
     """
     <div style="
-      background:linear-gradient(120deg,#102B3A,#21495A);
+      background:linear-gradient(120deg,#211A2B,#59445F);
       padding:30px 34px;
-      border-bottom:5px solid #C4A04B;
+      border-bottom:5px solid #D8795B;
       border-radius:0 0 14px 14px;
       color:white;
       margin-bottom:24px;">
-      <p style="color:#E0C47A;font-size:12px;font-weight:700;letter-spacing:2px;">
-        RETAIL INTELLIGENCE · 2024–2026
+      <p style="color:#F0B99E;font-size:12px;font-weight:700;letter-spacing:2px;">
+        DATA VISUALIZATION & STORYTELLING · 2024–2026
       </p>
-      <h1 style="color:white;font-size:38px;margin:0;">RetailIQ</h1>
+      <h1 style="color:white;font-size:38px;margin:0;">Retail Sales &amp; Profitability Insights</h1>
       <h3 style="color:white;font-weight:400;margin-top:8px;">
-        From Raw Data to Business Decisions
+        Understanding Sales, Profitability & Business Performance
       </h3>
-      <p style="color:#D5E0E7;margin-bottom:0;">
-        Strategic Business Intelligence & Financial Performance Analytics
+      <p style="color:#E6DCE7;margin-bottom:0;">
+        An interactive analysis of the cleaned retail dataset
       </p>
     </div>
     """,
@@ -353,6 +369,7 @@ if filtered.empty:
 
 if page == "Executive Overview":
     st.title("Executive Overview")
+    st.caption("A high-level summary of sales, profit and margin. Use the annual charts and financial summary to understand overall business performance.")
     show_kpis(filtered)
     st.divider()
 
@@ -415,6 +432,7 @@ if page == "Executive Overview":
 
 elif page == "Sales & Seasonality":
     st.title("Sales & Seasonality")
+    st.caption("Compare yearly, monthly and quarterly sales to identify growth patterns and possible seasonal movement.")
     show_kpis(filtered)
 
     annual = (
@@ -476,7 +494,7 @@ elif page == "Sales & Seasonality":
 
     st.subheader("Annual Sales and Growth Table")
     st.dataframe(annual, use_container_width=True, hide_index=True)
-    download_csv(annual, "RetailIQ_Annual_Sales.csv")
+    download_csv(annual, "Retail_Annual_Sales.csv")
 
     st.info(
         "The supplied dataset includes transactions across all three calendar "
@@ -490,6 +508,7 @@ elif page == "Sales & Seasonality":
 
 elif page == "Regional Analysis":
     st.title("Regional Sales & Profitability")
+    st.caption("Compare regions by net sales, total profit and profit margin. High sales do not necessarily mean high profitability.")
     show_kpis(filtered)
 
     regional = safe_group(filtered, "Region").sort_values("Net_Sales", ascending=False)
@@ -530,7 +549,7 @@ elif page == "Regional Analysis":
 
     st.subheader("Regional Performance Table")
     st.dataframe(regional, use_container_width=True, hide_index=True)
-    download_csv(regional, "RetailIQ_Regional_Performance.csv")
+    download_csv(regional, "Retail_Regional_Performance.csv")
 
 # ============================================================
 # PAGE 4 - PRODUCT PORTFOLIO
@@ -538,6 +557,7 @@ elif page == "Regional Analysis":
 
 elif page == "Product Portfolio":
     st.title("Product Portfolio")
+    st.caption("Explore which categories and subcategories contribute most to revenue and profit, with customer-segment context.")
     show_kpis(filtered)
 
     category = safe_group(filtered, "Category").sort_values("Net_Sales", ascending=False)
@@ -578,10 +598,10 @@ elif page == "Product Portfolio":
     tab1, tab2 = st.tabs(["Category", "Subcategory"])
     with tab1:
         st.dataframe(category, use_container_width=True, hide_index=True)
-        download_csv(category, "RetailIQ_Category_Performance.csv")
+        download_csv(category, "Retail_Category_Performance.csv")
     with tab2:
         st.dataframe(subcategory, use_container_width=True, hide_index=True)
-        download_csv(subcategory, "RetailIQ_Subcategory_Performance.csv")
+        download_csv(subcategory, "Retail_Subcategory_Performance.csv")
 
     st.divider()
     st.subheader("Customer Segment Contribution")
@@ -599,6 +619,7 @@ elif page == "Product Portfolio":
 
 elif page == "Discount Strategy":
     st.title("Discount Strategy & Profitability")
+    st.caption("Assess how observed discount bands relate to sales and profitability. These comparisons show association, not causation.")
     show_kpis(filtered)
 
     discount = (
@@ -680,7 +701,7 @@ elif page == "Discount Strategy":
 
     st.subheader("Discount Analysis Table")
     st.dataframe(discount, use_container_width=True, hide_index=True)
-    download_csv(discount, "RetailIQ_Discount_Analysis.csv")
+    download_csv(discount, "Retail_Discount_Analysis.csv")
 
     st.info(
         "These visuals show associations in the observed transactions. "
@@ -693,6 +714,7 @@ elif page == "Discount Strategy":
 
 elif page == "Strategic Recommendations":
     st.title("Business Insights & Strategic Recommendations")
+    st.caption("Review data-derived findings and practical management actions based on the currently selected records.")
     show_kpis(filtered)
 
     st.header("Evidence-Based Business Insights")
@@ -863,8 +885,8 @@ elif page == "Strategic Recommendations":
 
 st.divider()
 st.subheader("Export Filtered Data")
-download_csv(filtered, "RetailIQ_Filtered_Transactions.csv")
+download_csv(filtered, "Retail_Filtered_Transactions.csv")
 st.caption(
-    "RetailIQ | BITS Pilani Digital | Data Visualization & Storytelling "
+    "Retail Sales & Profitability Insights | BITS Pilani Digital | Data Visualization & Storytelling "
     "| Source: Task 2 cleaned and integrated retail dataset."
 )
