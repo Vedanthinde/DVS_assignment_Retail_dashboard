@@ -355,20 +355,33 @@ def money(value):
 def pct(value):
     return f"{value:.2f}%" if pd.notna(value) else "N/A"
 
-def chart_style(fig, height=390):
+def chart_style(fig, height=365):
+    """Consistent executive style for readable charts and projector display."""
     fig.update_layout(
         template="plotly_white",
         height=height,
-        font=dict(family="Arial", size=12, color="#34495E"),
-        margin=dict(l=45, r=25, t=65, b=55),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
+        font=dict(family="Aptos, Arial, sans-serif", size=12, color="#34495E"),
+        title=dict(x=0.035, xanchor="left",
+                   font=dict(size=15, color="#17324D")),
+        margin=dict(l=48, r=28, t=62, b=52),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0.02,
+                    bgcolor="rgba(255,255,255,0.72)",
+                    font=dict(size=11, color="#526579")),
         colorway=PALETTE,
-        hoverlabel=dict(bgcolor="#FFFFFF", font_color="#173F35"),
+        hoverlabel=dict(bgcolor="#102438", bordercolor="#102438",
+                        font=dict(color="#FFFFFF", size=12)),
         paper_bgcolor="#FFFFFF",
-        plot_bgcolor="#FFFFFF"
+        plot_bgcolor="#FFFFFF",
+        bargap=0.28,
+        uniformtext_minsize=9,
+        uniformtext_mode="hide"
     )
-    fig.update_xaxes(showgrid=False, zeroline=False)
-    fig.update_yaxes(gridcolor="#E5EBF0", zeroline=False)
+    fig.update_xaxes(showgrid=False, zeroline=False, linecolor="#DCE5ED",
+                     tickfont=dict(color="#526579", size=10),
+                     title_font=dict(color="#34495E", size=11))
+    fig.update_yaxes(gridcolor="#E8EEF3", gridwidth=1, zeroline=False,
+                     tickfont=dict(color="#526579", size=10),
+                     title_font=dict(color="#34495E", size=11))
     return fig
 
 def show_kpis(data):
@@ -536,62 +549,113 @@ if filtered.empty:
 
 if page == "Executive Overview":
     st.title("Executive Overview")
-    st.caption("A high-level summary of sales, profit and margin. Use the annual charts and financial summary to understand overall business performance.")
+    st.caption("A decision-focused snapshot of revenue, profitability, regional performance and product contribution.")
     show_kpis(filtered)
-    st.divider()
 
-    st.header("Business Performance at a Glance")
     annual = (
         filtered.groupby("Year", as_index=False)
         .agg(Net_Sales=("Sales", "sum"), Profit=("Profit", "sum"))
         .sort_values("Year")
     )
+    monthly = (
+        filtered.assign(Month_Start=filtered["Order_Date"].dt.to_period("M").dt.to_timestamp())
+        .groupby("Month_Start", as_index=False)
+        .agg(Net_Sales=("Sales", "sum"))
+        .sort_values("Month_Start")
+    )
+    regional = safe_group(filtered, "Region").sort_values("Net_Sales", ascending=False)
+    category = safe_group(filtered, "Category").sort_values("Net_Sales", ascending=False)
 
-    col1, col2 = st.columns(2)
-    with col1:
+    st.header("Business Performance at a Glance")
+    left, right = st.columns(2, gap="large")
+    with left:
         fig = px.bar(
-            annual, x="Year", y="Net_Sales", text_auto=".2s",
-            color_discrete_sequence=[BLUE], title="Annual Net Sales"
+            annual, x="Year", y=["Net_Sales", "Profit"], barmode="group",
+            color_discrete_sequence=[BLUE, GREEN],
+            labels={"value": "Amount (₹)", "variable": "Measure"},
+            title="Annual Sales and Profit"
         )
-        fig.update_yaxes(title="Net Sales (INR)")
-        st.plotly_chart(chart_style(fig), use_container_width=True)
-    with col2:
-        fig = px.bar(
-            annual, x="Year", y="Profit", text_auto=".2s",
-            color_discrete_sequence=[GREEN], title="Annual Profit"
+        st.plotly_chart(chart_style(fig, 350), use_container_width=True)
+    with right:
+        fig = px.line(
+            monthly, x="Month_Start", y="Net_Sales", markers=True,
+            color_discrete_sequence=[BLUE], title="Monthly Net Sales Trend"
         )
-        fig.update_yaxes(title="Profit (INR)")
-        st.plotly_chart(chart_style(fig), use_container_width=True)
+        fig.update_traces(line=dict(width=3), marker=dict(size=6))
+        fig.update_yaxes(title="Net Sales (₹)")
+        st.plotly_chart(chart_style(fig, 350), use_container_width=True)
 
+    left, right = st.columns(2, gap="large")
+    with left:
+        fig = px.bar(
+            regional.sort_values("Net_Sales"), x="Net_Sales", y="Region",
+            orientation="h", color_discrete_sequence=[BLUE], text="Net_Sales",
+            title="Regional Financial Performance"
+        )
+        fig.update_traces(texttemplate="₹%{text:.1f}", textposition="outside",
+                          cliponaxis=False)
+        fig.update_xaxes(title="Net Sales (₹)")
+        st.plotly_chart(chart_style(fig, 350), use_container_width=True)
+    with right:
+        fig = px.bar(
+            category.sort_values("Net_Sales"), x="Net_Sales", y="Category",
+            orientation="h", color="Category", color_discrete_sequence=PALETTE,
+            text="Net_Sales", title="Product Category Sales Contribution"
+        )
+        fig.update_traces(texttemplate="₹%{text:.1f}", textposition="outside",
+                          cliponaxis=False, showlegend=False)
+        fig.update_xaxes(title="Net Sales (₹)")
+        st.plotly_chart(chart_style(fig, 350), use_container_width=True)
+
+    st.header("Management Insights")
+    loss_count = int(filtered["Loss_Making"].sum())
+    loss_rate = loss_count / len(filtered) * 100 if len(filtered) else 0
+    top_region = regional.iloc[0] if not regional.empty else None
+    top_category = category.iloc[0] if not category.empty else None
+    sales_total = filtered["Sales"].sum()
+    region_message = (
+        f"{top_region['Region']} leads regional revenue with {money(top_region['Net_Sales'])} in net sales."
+        if top_region is not None else "Regional revenue is unavailable."
+    )
+    category_share = (
+        top_category["Net_Sales"] / sales_total * 100
+        if top_category is not None and sales_total else 0
+    )
+    category_message = (
+        f"{top_category['Category']} contributes {category_share:.1f}% of selected net sales."
+        if top_category is not None else "Category contribution is unavailable."
+    )
+    insight_cards = [
+        ("Revenue leadership", region_message),
+        ("Product concentration", category_message),
+        ("Financial risk", f"{loss_rate:.2f}% of selected transactions are loss-making.")
+    ]
+    for col, (heading, message) in zip(st.columns(3, gap="medium"), insight_cards):
+        with col:
+            st.markdown(
+                f"""<div style="background:#EAF1F8;border-left:4px solid #238477;
+                border-radius:10px;padding:16px 17px;min-height:112px;">
+                <div style="font-size:12px;font-weight:700;color:#176C68;">{heading}</div>
+                <div style="font-size:13px;color:#34495E;margin-top:9px;line-height:1.55;">{message}</div>
+                </div>""",
+                unsafe_allow_html=True
+            )
+
+    st.divider()
     st.subheader("Financial Summary")
     sales = filtered["Sales"].sum()
     profit = filtered["Profit"].sum()
     financial = pd.DataFrame({
-        "Measure": [
-            "Gross Sales", "Discount Amount", "Net Sales",
-            "Product Cost", "Shipping Cost", "Total Cost", "Profit",
-            "Profit Margin"
-        ],
-        "Value": [
-            money(filtered["Gross_Sales"].sum()),
-            money(filtered["Discount_Amount"].sum()),
-            money(sales),
-            money(filtered["Product_Cost"].sum()),
-            money(filtered["Shipping_Cost"].sum()),
-            money(filtered["Total_Cost"].sum()),
-            money(profit),
-            pct(profit / sales * 100 if sales else np.nan)
-        ]
+        "Measure": ["Gross Sales", "Discount Amount", "Net Sales", "Product Cost",
+                    "Shipping Cost", "Total Cost", "Profit", "Profit Margin"],
+        "Value": [money(filtered["Gross_Sales"].sum()),
+                  money(filtered["Discount_Amount"].sum()), money(sales),
+                  money(filtered["Product_Cost"].sum()),
+                  money(filtered["Shipping_Cost"].sum()),
+                  money(filtered["Total_Cost"].sum()), money(profit),
+                  pct(profit / sales * 100 if sales else np.nan)]
     })
     st.dataframe(financial, use_container_width=True, hide_index=True)
-
-    st.subheader("Regional Contribution")
-    region_summary = safe_group(filtered, "Region").sort_values("Net_Sales", ascending=False)
-    fig = px.bar(
-        region_summary, x="Region", y="Net_Sales", color="Profit_Margin",
-        color_continuous_scale=PROFIT_SCALE, title="Regional Sales with Profit Margin"
-    )
-    st.plotly_chart(chart_style(fig), use_container_width=True)
 
 # ============================================================
 # PAGE 2 - SALES & SEASONALITY
@@ -599,74 +663,84 @@ if page == "Executive Overview":
 
 elif page == "Sales & Seasonality":
     st.title("Sales & Seasonality")
-    st.caption("Compare yearly, monthly and quarterly sales to identify growth patterns and possible seasonal movement.")
+    st.caption("How have sales evolved from 2024 to 2026, and which months show stronger or weaker demand?")
     show_kpis(filtered)
 
     annual = (
         filtered.groupby("Year", as_index=False)
-        .agg(Net_Sales=("Sales", "sum"), Profit=("Profit", "sum"))
+        .agg(Net_Sales=("Sales", "sum"), Profit=("Profit", "sum"),
+             Orders=("Order_ID", "nunique"))
         .sort_values("Year")
+    )
+    annual["Profit_Margin"] = np.where(
+        annual["Net_Sales"].ne(0),
+        annual["Profit"] / annual["Net_Sales"] * 100, np.nan
     )
     annual["YoY_Growth_Pct"] = annual["Net_Sales"].pct_change() * 100
 
-    st.header("Annual Net Sales Comparison")
-    fig = px.bar(
-        annual, x="Year", y="Net_Sales", text_auto=".2s",
-        color_discrete_sequence=[BLUE], title="Annual Net Sales by Year"
-    )
-    st.plotly_chart(chart_style(fig), use_container_width=True)
-
-    growth = annual.dropna(subset=["YoY_Growth_Pct"])
-    if not growth.empty:
-        st.subheader("Year-on-Year Sales Growth")
+    st.header("How have sales and profitability changed year over year?")
+    left, right = st.columns(2, gap="large")
+    with left:
         fig = px.bar(
-            growth, x="Year", y="YoY_Growth_Pct", text_auto=".2f",
-            color="YoY_Growth_Pct", color_continuous_scale=PROFIT_SCALE,
-            title="Year-on-Year Net Sales Growth (%)"
+            annual, x="Year", y=["Net_Sales", "Profit"], barmode="group",
+            color_discrete_sequence=[BLUE, GREEN],
+            labels={"value": "Amount (₹)", "variable": "Measure"},
+            title="Annual Financial Performance"
         )
-        fig.add_hline(y=0, line_dash="dash", line_color="#9AA89D")
-        st.plotly_chart(chart_style(fig), use_container_width=True)
+        st.plotly_chart(chart_style(fig, 355), use_container_width=True)
+    with right:
+        fig = px.line(
+            annual, x="Year", y="Profit_Margin", markers=True,
+            color_discrete_sequence=[GREEN], title="Annual Profit Margin"
+        )
+        fig.update_traces(line=dict(width=3), marker=dict(size=9))
+        fig.update_yaxes(title="Profit Margin (%)", ticksuffix="%")
+        st.plotly_chart(chart_style(fig, 355), use_container_width=True)
 
-    st.divider()
-    st.header("Monthly Sales Trends")
+    st.header("How do sales move across the months?")
     monthly = (
-        filtered.groupby(["Year", "Month"], as_index=False)
-        .agg(Net_Sales=("Sales", "sum"))
+        filtered.assign(Month_Start=filtered["Order_Date"].dt.to_period("M").dt.to_timestamp())
+        .groupby("Month_Start", as_index=False)
+        .agg(Net_Sales=("Sales", "sum"), Profit=("Profit", "sum"))
+        .sort_values("Month_Start")
     )
     fig = px.line(
-        monthly, x="Month", y="Net_Sales", color="Year",
-        markers=True, title="Monthly Net Sales Comparison"
+        monthly, x="Month_Start", y="Net_Sales", markers=True,
+        color_discrete_sequence=[BLUE], title="Monthly Net Sales Trend"
     )
-    fig.update_xaxes(
-        tickmode="array", tickvals=list(range(1, 13)),
-        ticktext=["Jan", "Feb", "Mar", "Apr", "May", "Jun",
-                  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-    )
-    st.plotly_chart(chart_style(fig), use_container_width=True)
+    fig.update_traces(line=dict(width=3), marker=dict(size=6))
+    fig.update_yaxes(title="Net Sales (₹)", tickprefix="₹")
+    st.plotly_chart(chart_style(fig, 390), use_container_width=True)
 
-    st.subheader("Quarterly Sales Comparison")
-    quarterly = (
-        filtered.groupby(["Year", "Quarter"], as_index=False)
-        .agg(Net_Sales=("Sales", "sum"))
+    st.header("Which months show recurring seasonal patterns?")
+    heat = filtered.pivot_table(
+        index="Year", columns="Month", values="Sales",
+        aggfunc="sum", fill_value=0
+    ).reindex(columns=list(range(1, 13)), fill_value=0)
+    heat.columns = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    fig = px.imshow(
+        heat / 100000, text_auto=".1f", aspect="auto",
+        color_continuous_scale=SEQUENTIAL_SCALE,
+        labels={"x": "Month", "y": "Year", "color": "Sales (₹ Lakh)"},
+        title="Monthly Sales Seasonality"
     )
-    fig = px.bar(
-        quarterly, x="Quarter", y="Net_Sales", color="Year",
-        barmode="group", title="Quarterly Net Sales by Year"
-    )
-    fig.update_xaxes(
-        tickmode="array", tickvals=[1, 2, 3, 4],
-        ticktext=["Q1", "Q2", "Q3", "Q4"]
-    )
-    st.plotly_chart(chart_style(fig), use_container_width=True)
+    fig.update_layout(coloraxis_colorbar=dict(title="₹ Lakh", thickness=14))
+    st.plotly_chart(chart_style(fig, 330), use_container_width=True)
 
-    st.subheader("Annual Sales and Growth Table")
-    st.dataframe(annual, use_container_width=True, hide_index=True)
-    download_csv(annual, "Retail_Annual_Sales.csv")
-
+    st.subheader("Supporting Annual Readings")
+    annual_display = annual.copy()
+    annual_display["Net_Sales"] = annual_display["Net_Sales"] / 100000
+    annual_display["Profit"] = annual_display["Profit"] / 100000
+    annual_display = annual_display.rename(columns={
+        "Net_Sales": "Sales (₹ Lakh)", "Profit": "Profit (₹ Lakh)",
+        "Profit_Margin": "Margin (%)", "YoY_Growth_Pct": "YoY Growth (%)"
+    })
+    st.dataframe(annual_display.round(2), use_container_width=True, hide_index=True)
+    download_csv(annual_display, "Retail_Annual_Sales_Readings.csv")
     st.info(
-        "The supplied dataset includes transactions across all three calendar "
-        "years. Interpret annual comparisons alongside transaction counts and "
-        "the date coverage shown in the source data."
+        "Seasonality is descriptive. The dataset covers three calendar years, "
+        "so recurring patterns should be treated as indicative rather than conclusive."
     )
 
 # ============================================================
@@ -675,7 +749,7 @@ elif page == "Sales & Seasonality":
 
 elif page == "Regional Analysis":
     st.title("Regional Sales & Profitability")
-    st.caption("Compare regions by net sales, total profit and profit margin. High sales do not necessarily mean high profitability.")
+    st.caption("Which regions generate revenue, and which convert that revenue into profit most efficiently?")
     show_kpis(filtered)
 
     regional = safe_group(filtered, "Region").sort_values("Net_Sales", ascending=False)
@@ -724,7 +798,7 @@ elif page == "Regional Analysis":
 
 elif page == "Product Portfolio":
     st.title("Product Portfolio")
-    st.caption("Explore which categories and subcategories contribute most to revenue and profit, with customer-segment context.")
+    st.caption("Which product groups contribute most to revenue and profit, and where are the portfolio gaps?")
     show_kpis(filtered)
 
     category = safe_group(filtered, "Category").sort_values("Net_Sales", ascending=False)
@@ -786,7 +860,7 @@ elif page == "Product Portfolio":
 
 elif page == "Discount Strategy":
     st.title("Discount Strategy & Profitability")
-    st.caption("Assess how observed discount bands relate to sales and profitability. These comparisons show association, not causation.")
+    st.caption("Do higher discounts correspond with lower margins or a greater share of loss-making transactions?")
     show_kpis(filtered)
 
     discount = (
@@ -881,7 +955,7 @@ elif page == "Discount Strategy":
 
 elif page == "Strategic Recommendations":
     st.title("Business Insights & Strategic Recommendations")
-    st.caption("Review data-derived findings and practical management actions based on the currently selected records.")
+    st.caption("What should management prioritise based on the strongest evidence in the selected data?")
     show_kpis(filtered)
 
     st.header("Evidence-Based Business Insights")
