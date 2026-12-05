@@ -37,7 +37,7 @@ st.set_page_config(
 
 # ----------------------------- THEME -----------------------------
 
-# Distinct visual identity: modern graphite, cobalt, coral and lavender.
+# Distinct visual identity: Arctic Blue, Platinum, deep-ocean navy and restrained teal.
 INK = "#142B4A"
 INK_DARK = "#0E223B"
 COBALT = "#2673A6"
@@ -86,7 +86,7 @@ st.markdown(
         overflow: visible;
     }
 
-    /* Graphite navigation rail */
+    /* Deep-ocean navigation rail */
     [data-testid="stSidebar"] {
         background: #0E223B;
         border-right: 1px solid #29415A;
@@ -117,7 +117,7 @@ st.markdown(
         margin: 2px 0;
     }
     [data-testid="stSidebar"] [role="radiogroup"] label:hover {
-        background: rgba(139,120,214,0.16);
+        background: rgba(143,180,204,0.18);
     }
 
     /* Visible page and sidebar scrollbars */
@@ -166,7 +166,7 @@ st.markdown(
         border-top: 4px solid #2673A6;
         border-radius: 15px;
         padding: 17px 19px;
-        box-shadow: 0 7px 22px rgba(37,42,58,0.055);
+        box-shadow: 0 7px 22px rgba(20,43,74,0.065);
         min-height: 112px;
     }
     [data-testid="stMetricLabel"] {
@@ -184,7 +184,7 @@ st.markdown(
         border: 1px solid #DCE4EC;
         border-radius: 15px;
         padding: 9px;
-        box-shadow: 0 6px 20px rgba(37,42,58,0.045);
+        box-shadow: 0 6px 20px rgba(20,43,74,0.05);
         max-width: 100%;
     }
     [data-testid="stDataFrame"], [data-testid="stTable"] {
@@ -305,7 +305,7 @@ st.sidebar.markdown(
       </div>
       <h1 style="color:#FFFFFF;font-size:27px;margin:5px 0 2px 0;">RetailScope</h1>
       <p style="color:#D6E0E9;font-size:13px;margin:0;">Performance &amp; Decision Analytics</p>
-      <div style="height:3px;background:linear-gradient(90deg,#2673A6,#D9655B,#B8C9D9);
+      <div style="height:3px;background:linear-gradient(90deg,#2673A6,#55A6B8,#168C83);
       border-radius:5px;margin-top:16px;"></div>
     </div>
     """,
@@ -361,33 +361,50 @@ def pct(value):
     return f"{value:.2f}%" if pd.notna(value) else "N/A"
 
 def chart_style(fig, height=365):
-    """Unified chart styling with high contrast for classroom and projector viewing."""
+    """Consistent chart layout with clear title/legend separation and readable axes."""
     fig.update_layout(
         template="plotly_white",
         height=height,
         font=dict(family="Aptos, Arial, sans-serif", size=12, color="#344B63"),
-        title=dict(x=0.035, xanchor="left",
-                   font=dict(size=15, color="#142B4A")),
-        margin=dict(l=64, r=54, t=76, b=68),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0.02,
-                    bgcolor="rgba(245,244,248,0.85)",
-                    font=dict(size=11, color="#526A80")),
+        title=dict(
+            x=0.035, y=0.985, xanchor="left", yanchor="top",
+            font=dict(size=16, color="#142B4A")
+        ),
+        margin=dict(l=72, r=42, t=96, b=72),
+        legend=dict(
+            orientation="h", yanchor="bottom", y=1.045, x=0.025,
+            title_text="", bgcolor="rgba(232,240,246,0.72)",
+            borderwidth=0, font=dict(size=11, color="#526A80"),
+            itemwidth=70
+        ),
         colorway=PALETTE,
-        hoverlabel=dict(bgcolor="#142B4A", bordercolor="#142B4A",
-                        font=dict(color="#FFFFFF", size=12)),
+        hoverlabel=dict(
+            bgcolor="#142B4A", bordercolor="#2673A6",
+            font=dict(color="#FFFFFF", size=12)
+        ),
         paper_bgcolor="#FFFFFF",
         plot_bgcolor="#FFFFFF",
-        bargap=0.30,
-        uniformtext_minsize=9,
+        bargap=0.28,
+        uniformtext_minsize=10,
         uniformtext_mode="hide"
     )
-    fig.update_xaxes(showgrid=False, zeroline=False, automargin=True, linecolor="#D5E0E9",
-                     tickfont=dict(color="#61788E", size=10),
-                     title_font=dict(color="#344B63", size=11))
-    fig.update_yaxes(gridcolor="#E8EEF3", gridwidth=1, zeroline=False, automargin=True,
-                     tickfont=dict(color="#61788E", size=10),
-                     title_font=dict(color="#344B63", size=11))
+    fig.update_xaxes(
+        showgrid=False, zeroline=False, automargin=True,
+        linecolor="#D5E0E9", tickfont=dict(color="#61788E", size=10),
+        title_font=dict(color="#344B63", size=11),
+        ticklabeloverflow="allow"
+    )
+    fig.update_yaxes(
+        gridcolor="#E8EEF3", gridwidth=1, zeroline=False,
+        automargin=True, tickfont=dict(color="#61788E", size=10),
+        title_font=dict(color="#344B63", size=11),
+        ticklabeloverflow="allow"
+    )
+    # Plotly Express adds a legend title for multi-series charts; remove it
+    # so it cannot collide with the chart title.
+    fig.update_layout(legend_title_text="")
     return fig
+
 
 def show_kpis(data):
     sales = data["Sales"].sum()
@@ -511,7 +528,7 @@ st.markdown(
       padding:30px 34px 27px 34px;
       border-radius:18px;
       border:1px solid rgba(255,255,255,0.10);
-      box-shadow:0 12px 30px rgba(37,42,58,0.13);
+      box-shadow:0 12px 30px rgba(14,34,59,0.16);
       color:#FFFFFF;
       margin-bottom:20px;
       position:relative;
@@ -538,7 +555,7 @@ st.markdown(
           <div style="font-size:11px;color:#D6E0E9;">Retail transaction dataset</div>
         </div>
       </div>
-      <div style="height:4px;background:linear-gradient(90deg,#2673A6 0%,#D9655B 52%,#8FB4CC 100%);
+      <div style="height:4px;background:linear-gradient(90deg,#2673A6 0%,#55A6B8 52%,#168C83 100%);
       border-radius:5px;margin-top:22px;"></div>
     </div>
     """,
@@ -597,15 +614,17 @@ if page == "Performance Pulse":
             labels={"value": "Amount (₹)", "variable": "Measure"},
             title="Annual Sales and Profit"
         )
-        st.plotly_chart(chart_style(fig, 350), use_container_width=True)
+        fig.update_yaxes(title="Amount (₹)", tickformat=".2s")
+        st.plotly_chart(chart_style(fig, 365), use_container_width=True)
     with right:
         fig = px.line(
             monthly, x="Month_Start", y="Net_Sales", markers=True,
             color_discrete_sequence=[BLUE], title="Monthly Net Sales Trend"
         )
         fig.update_traces(line=dict(width=3), marker=dict(size=6))
-        fig.update_yaxes(title="Net Sales (₹)")
-        st.plotly_chart(chart_style(fig, 350), use_container_width=True)
+        fig.update_yaxes(title="Net Sales (₹)", tickformat=".2s")
+        fig.update_xaxes(title="Month", tickformat="%b<br>%Y", dtick="M6")
+        st.plotly_chart(chart_style(fig, 365), use_container_width=True)
 
     left, right = st.columns(2, gap="large")
     with left:
@@ -614,9 +633,9 @@ if page == "Performance Pulse":
             orientation="h", color_discrete_sequence=[BLUE], text="Net_Sales",
             title="Regional Financial Performance"
         )
-        fig.update_traces(texttemplate="₹%{text:.1f}", textposition="outside",
-                          cliponaxis=False)
-        fig.update_xaxes(title="Net Sales (₹)")
+        fig.update_traces(texttemplate="₹%{text:.2s}", textposition="inside",
+                          insidetextanchor="end", cliponaxis=True)
+        fig.update_xaxes(title="Net Sales (₹)", tickformat=".2s")
         st.plotly_chart(chart_style(fig, 350), use_container_width=True)
     with right:
         fig = px.bar(
@@ -624,9 +643,9 @@ if page == "Performance Pulse":
             orientation="h", color="Category", color_discrete_sequence=PALETTE,
             text="Net_Sales", title="Product Category Sales Contribution"
         )
-        fig.update_traces(texttemplate="₹%{text:.1f}", textposition="outside",
-                          cliponaxis=False, showlegend=False)
-        fig.update_xaxes(title="Net Sales (₹)")
+        fig.update_traces(texttemplate="₹%{text:.2s}", textposition="inside",
+                          insidetextanchor="end", cliponaxis=True, showlegend=False)
+        fig.update_xaxes(title="Net Sales (₹)", tickformat=".2s")
         st.plotly_chart(chart_style(fig, 350), use_container_width=True)
 
     st.header("Management Insights")
@@ -709,7 +728,8 @@ elif page == "Growth & Seasonality":
             labels={"value": "Amount (₹)", "variable": "Measure"},
             title="Annual Financial Performance"
         )
-        st.plotly_chart(chart_style(fig, 355), use_container_width=True)
+        fig.update_yaxes(title="Amount (₹)", tickformat=".2s")
+        st.plotly_chart(chart_style(fig, 365), use_container_width=True)
     with right:
         fig = px.line(
             annual, x="Year", y="Profit_Margin", markers=True,
@@ -731,8 +751,9 @@ elif page == "Growth & Seasonality":
         color_discrete_sequence=[BLUE], title="Monthly Net Sales Trend"
     )
     fig.update_traces(line=dict(width=3), marker=dict(size=6))
-    fig.update_yaxes(title="Net Sales (₹)", tickprefix="₹")
-    st.plotly_chart(chart_style(fig, 390), use_container_width=True)
+    fig.update_yaxes(title="Net Sales (₹)", tickprefix="₹", tickformat=".2s")
+    fig.update_xaxes(title="Month", tickformat="%b<br>%Y", dtick="M3")
+    st.plotly_chart(chart_style(fig, 410), use_container_width=True)
 
     st.header("Which months show recurring seasonal patterns?")
     heat = filtered.pivot_table(
@@ -747,7 +768,10 @@ elif page == "Growth & Seasonality":
         labels={"x": "Month", "y": "Year", "color": "Sales (₹ Lakh)"},
         title="Monthly Sales Seasonality"
     )
-    fig.update_layout(coloraxis_colorbar=dict(title="₹ Lakh", thickness=14))
+    fig.update_layout(
+        coloraxis_colorbar=dict(title="Sales<br>(₹ Lakh)", thickness=14),
+        showlegend=False, margin=dict(l=65, r=55, t=72, b=55)
+    )
     st.plotly_chart(chart_style(fig, 330), use_container_width=True)
 
     st.subheader("Supporting Annual Readings")
@@ -779,16 +803,18 @@ elif page == "Regional Scorecard":
     col1, col2 = st.columns(2)
     with col1:
         fig = px.bar(
-            regional, x="Region", y="Net_Sales", text_auto=".2s",
+            regional, x="Region", y="Net_Sales",
             color_discrete_sequence=[BLUE], title="Net Sales by Region"
         )
+        fig.update_yaxes(title="Net Sales (₹)", tickformat=".2s")
         st.plotly_chart(chart_style(fig), use_container_width=True)
     with col2:
         fig = px.bar(
             regional.sort_values("Profit", ascending=False),
-            x="Region", y="Profit", text_auto=".2s",
+            x="Region", y="Profit",
             color_discrete_sequence=[GREEN], title="Profit by Region"
         )
+        fig.update_yaxes(title="Profit (₹)", tickformat=".2s")
         st.plotly_chart(chart_style(fig), use_container_width=True)
 
     st.subheader("Profit Margin by Region")
@@ -799,7 +825,8 @@ elif page == "Regional Scorecard":
         color_continuous_scale=PROFIT_SCALE,
         title="Regional Profit Margin (%)"
     )
-    fig.update_traces(texttemplate="%{text:.2f}%", textposition="outside")
+    fig.update_traces(texttemplate="%{text:.2f}%", textposition="inside",
+                      insidetextanchor="middle", cliponaxis=True)
     st.plotly_chart(chart_style(fig), use_container_width=True)
 
     st.subheader("Regional Sales vs Profit")
@@ -829,13 +856,13 @@ elif page == "Portfolio Mix":
     col1, col2 = st.columns(2)
     with col1:
         fig = px.bar(
-            category, x="Category", y="Net_Sales", text_auto=".2s",
+            category, x="Category", y="Net_Sales",
             color_discrete_sequence=[BLUE], title="Net Sales by Category"
         )
         st.plotly_chart(chart_style(fig), use_container_width=True)
     with col2:
         fig = px.bar(
-            category, x="Category", y="Profit", text_auto=".2s",
+            category, x="Category", y="Profit",
             color_discrete_sequence=[GREEN], title="Profit by Category"
         )
         st.plotly_chart(chart_style(fig), use_container_width=True)
@@ -855,7 +882,9 @@ elif page == "Portfolio Mix":
         color="Profit", color_continuous_scale=PROFIT_SCALE,
         title="Profit by Product Subcategory"
     )
-    st.plotly_chart(chart_style(fig), use_container_width=True)
+    fig.update_xaxes(title="Profit (₹)", tickformat=".2s")
+    fig.update_layout(margin=dict(l=105, r=48, t=82, b=65))
+    st.plotly_chart(chart_style(fig, 410), use_container_width=True)
 
     st.subheader("Product Category and Subcategory Tables")
     tab1, tab2 = st.tabs(["Category", "Subcategory"])
