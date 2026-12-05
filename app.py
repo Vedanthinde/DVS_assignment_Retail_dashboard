@@ -37,80 +37,176 @@ st.set_page_config(
 
 # ----------------------------- THEME -----------------------------
 
-# Forest green + sage + warm ivory: calm, professional and readable.
-NAVY = "#173F35"          # Primary headings / deep forest
-NAVY_DARK = "#102F29"     # Sidebar / dark surfaces
-GOLD = "#D6A84F"          # Warm amber accent
-BLUE = "#477F8C"          # Muted teal-blue
-GREEN = "#39836B"         # Emerald green
-RED = "#C46F5F"           # Muted terracotta for negative values
-PURPLE = "#88769B"        # Soft plum accent
-PALETTE = [BLUE, GREEN, GOLD, PURPLE, RED, "#91A78D"]
+# Executive presentation palette: midnight navy, refined teal and champagne.
+NAVY = "#17324D"          # Headings and primary text
+NAVY_DARK = "#102438"     # Sidebar and dark surfaces
+GOLD = "#C6A15B"          # Restrained champagne accent
+BLUE = "#397A9A"          # Charts and secondary highlights
+GREEN = "#238477"         # Positive performance
+RED = "#C45D5D"           # Negative performance / warnings
+PURPLE = "#786B9B"        # Secondary category
+PALETTE = [BLUE, GREEN, GOLD, PURPLE, RED, "#6E9B91"]
 
-# Consistent chart scales: avoid harsh default rainbow gradients.
+# Diverging scale communicates negative-to-positive profitability.
 PROFIT_SCALE = [
-    [0.0, "#C46F5F"],
-    [0.5, "#E8D9B8"],
-    [1.0, "#39836B"]
+    [0.0, "#C45D5D"],
+    [0.5, "#E8EDF2"],
+    [1.0, "#238477"]
 ]
 SEQUENTIAL_SCALE = [
-    [0.0, "#E7EFE8"],
-    [0.5, "#91B5A2"],
-    [1.0, "#173F35"]
+    [0.0, "#E7EFF5"],
+    [0.5, "#8FB4C6"],
+    [1.0, "#17324D"]
 ]
 
 st.markdown(
     """
     <style>
-    .stApp { background: #F5F6F1; }
+    /* Overall canvas and content width */
+    .stApp {
+        background: #F3F6FA;
+        color: #24384B;
+    }
+    [data-testid="stAppViewContainer"] {
+        background: #F3F6FA;
+    }
+    .main .block-container {
+        width: 100%;
+        max-width: 1600px;
+        padding: 1.6rem 2.2rem 3rem 2.2rem;
+        overflow: visible;
+    }
+
+    /* Sidebar */
     [data-testid="stSidebar"] {
-        background: #102F29;
-        border-right: 1px solid #DCE5DC;
+        background: #102438;
+        border-right: 1px solid #29465E;
+    }
+    [data-testid="stSidebar"] > div:first-child {
+        background: #102438;
+        height: 100vh;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        scrollbar-width: thin;
+        scrollbar-color: #C6A15B #1A354B;
     }
     [data-testid="stSidebar"] * {
-        color: #F5F7F2;
+        color: #F4F7FA;
     }
     [data-testid="stSidebar"] [data-baseweb="select"] * {
-        color: #173F35;
+        color: #17324D;
     }
     [data-testid="stSidebar"] [data-testid="stFileUploader"] {
-        background: rgba(255,255,255,0.07);
+        background: rgba(255,255,255,0.06);
         border: 1px solid rgba(255,255,255,0.18);
         border-radius: 10px;
         padding: 8px;
     }
-    .main .block-container {
-        max-width: 1500px;
-        padding-top: 1.6rem;
-        padding-bottom: 2.2rem;
+    [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
+    [data-testid="stSidebar"] label {
+        color: #DCE6EE;
     }
-    h1, h2, h3 { color: #173F35; }
+
+    /* Clear, always distinguishable scrollbars */
+    html {
+        scrollbar-width: thin;
+        scrollbar-color: #238477 #DCE5ED;
+        scroll-behavior: smooth;
+    }
+    body, [data-testid="stAppViewContainer"] {
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: #238477 #DCE5ED;
+    }
+    ::-webkit-scrollbar {
+        width: 13px;
+        height: 13px;
+    }
+    ::-webkit-scrollbar-track {
+        background: #DCE5ED;
+        border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb {
+        background: #238477;
+        border: 3px solid #DCE5ED;
+        border-radius: 10px;
+        min-height: 38px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+        background: #C6A15B;
+    }
+    [data-testid="stSidebar"] ::-webkit-scrollbar-track {
+        background: #1A354B;
+    }
+    [data-testid="stSidebar"] ::-webkit-scrollbar-thumb {
+        background: #C6A15B;
+        border: 3px solid #1A354B;
+        border-radius: 10px;
+    }
+    [data-testid="stSidebar"] ::-webkit-scrollbar-thumb:hover {
+        background: #E2C78F;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+        color: #17324D;
+        letter-spacing: -0.02em;
+    }
+    p, li {
+        color: #34495E;
+        line-height: 1.55;
+    }
+
+    /* KPI cards */
     [data-testid="stMetric"] {
         background: #FFFFFF;
-        border: 1px solid #DFE7DE;
-        border-top: 4px solid #D6A84F;
+        border: 1px solid #DCE5ED;
+        border-top: 4px solid #C6A15B;
         border-radius: 13px;
-        padding: 16px 18px;
-        box-shadow: 0 4px 14px rgba(23,63,53,0.06);
+        padding: 17px 19px;
+        box-shadow: 0 5px 18px rgba(23,50,77,0.07);
+        min-height: 112px;
     }
-    [data-testid="stMetricLabel"] { color: #65746A; }
+    [data-testid="stMetricLabel"] {
+        color: #63778A;
+        font-weight: 600;
+    }
     [data-testid="stMetricValue"] {
-        color: #173F35;
+        color: #17324D;
         font-weight: 750;
     }
+
+    /* Charts, tables and separators */
     div[data-testid="stPlotlyChart"] {
         background: #FFFFFF;
-        border: 1px solid #DFE7DE;
-        border-radius: 12px;
-        padding: 7px;
-        box-shadow: 0 3px 12px rgba(23,63,53,0.035);
+        border: 1px solid #DCE5ED;
+        border-radius: 13px;
+        padding: 8px;
+        box-shadow: 0 4px 16px rgba(23,50,77,0.045);
+        max-width: 100%;
     }
-    [data-testid="stDataFrame"] {
-        border: 1px solid #DFE7DE;
+    [data-testid="stDataFrame"],
+    [data-testid="stTable"] {
+        border: 1px solid #DCE5ED;
         border-radius: 10px;
-        overflow: hidden;
+        max-width: 100%;
     }
-    hr { border-color: #DCE5DC; }
+    hr {
+        border-color: #D7E1E9;
+        margin-top: 1.4rem;
+        margin-bottom: 1.4rem;
+    }
+    button[kind="secondary"], .stDownloadButton button {
+        border-radius: 9px;
+    }
+
+    /* Keep wide tables and charts inside the page instead of clipping them */
+    [data-testid="stHorizontalBlock"] {
+        min-width: 0;
+    }
+    [data-testid="column"] {
+        min-width: 0;
+    }
     </style>
     """,
     unsafe_allow_html=True
@@ -263,7 +359,7 @@ def chart_style(fig, height=390):
     fig.update_layout(
         template="plotly_white",
         height=height,
-        font=dict(family="Arial", size=12, color="#34483E"),
+        font=dict(family="Arial", size=12, color="#34495E"),
         margin=dict(l=45, r=25, t=65, b=55),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
         colorway=PALETTE,
@@ -272,7 +368,7 @@ def chart_style(fig, height=390):
         plot_bgcolor="#FFFFFF"
     )
     fig.update_xaxes(showgrid=False, zeroline=False)
-    fig.update_yaxes(gridcolor="#E8EEE7", zeroline=False)
+    fig.update_yaxes(gridcolor="#E5EBF0", zeroline=False)
     return fig
 
 def show_kpis(data):
@@ -393,20 +489,20 @@ st.sidebar.caption("BITS Pilani Digital | Assignment 1")
 st.markdown(
     """
     <div style="
-      background:linear-gradient(120deg,#102F29,#245A49);
+      background:linear-gradient(118deg,#102438 0%,#173F5B 58%,#176C68 100%);
       padding:30px 34px;
-      border-bottom:5px solid #D6A84F;
+      border-bottom:5px solid #C6A15B;
       border-radius:0 0 14px 14px;
       color:white;
       margin-bottom:24px;">
-      <p style="color:#E7C77D;font-size:12px;font-weight:700;letter-spacing:2px;">
+      <p style="color:#E6C98F;font-size:12px;font-weight:700;letter-spacing:2px;">
         DATA VISUALIZATION & STORYTELLING · 2024–2026
       </p>
       <h1 style="color:white;font-size:38px;margin:0;">Retail Sales &amp; Profitability Insights</h1>
       <h3 style="color:white;font-weight:400;margin-top:8px;">
         Understanding Sales, Profitability & Business Performance
       </h3>
-      <p style="color:#E0EAE2;margin-bottom:0;">
+      <p style="color:#E2ECF2;margin-bottom:0;">
         An interactive analysis of the cleaned retail dataset
       </p>
     </div>
