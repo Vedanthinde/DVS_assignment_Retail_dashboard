@@ -37,176 +37,177 @@ st.set_page_config(
 
 # ----------------------------- THEME -----------------------------
 
-# Executive presentation palette: midnight navy, refined teal and champagne.
-NAVY = "#17324D"          # Headings and primary text
-NAVY_DARK = "#102438"     # Sidebar and dark surfaces
-GOLD = "#C6A15B"          # Restrained champagne accent
-BLUE = "#397A9A"          # Charts and secondary highlights
-GREEN = "#238477"         # Positive performance
-RED = "#C45D5D"           # Negative performance / warnings
-PURPLE = "#786B9B"        # Secondary category
-PALETTE = [BLUE, GREEN, GOLD, PURPLE, RED, "#6E9B91"]
+# Distinct visual identity: modern graphite, cobalt, coral and lavender.
+INK = "#252A3A"
+INK_DARK = "#1C2030"
+COBALT = "#4263EB"
+CORAL = "#F06B5D"
+LAVENDER = "#8B78D6"
+MINT = "#2A9D83"
+AMBER = "#D99A32"
+BLUE = COBALT
+GREEN = MINT
+RED = CORAL
+PURPLE = LAVENDER
+GOLD = AMBER
+PALETTE = [COBALT, CORAL, LAVENDER, MINT, AMBER, "#6C7A99"]
 
-# Diverging scale communicates negative-to-positive profitability.
 PROFIT_SCALE = [
-    [0.0, "#C45D5D"],
-    [0.5, "#E8EDF2"],
-    [1.0, "#238477"]
+    [0.0, "#F06B5D"],
+    [0.5, "#F2EFFA"],
+    [1.0, "#2A9D83"]
 ]
 SEQUENTIAL_SCALE = [
-    [0.0, "#E7EFF5"],
-    [0.5, "#8FB4C6"],
-    [1.0, "#17324D"]
+    [0.0, "#F0EDFA"],
+    [0.5, "#AFA4E5"],
+    [1.0, "#4263EB"]
 ]
 
 st.markdown(
     """
     <style>
-    /* Overall canvas and content width */
-    .stApp {
-        background: #F3F6FA;
-        color: #24384B;
+    :root {
+        --page-bg: #F5F4F8;
+        --surface: #FFFFFF;
+        --ink: #252A3A;
+        --muted: #687087;
+        --line: #E3E3EC;
+        --accent: #4263EB;
+        --accent-2: #F06B5D;
     }
-    [data-testid="stAppViewContainer"] {
-        background: #F3F6FA;
+    .stApp, [data-testid="stAppViewContainer"] {
+        background: var(--page-bg);
+        color: var(--ink);
     }
     .main .block-container {
         width: 100%;
-        max-width: 1600px;
-        padding: 1.6rem 2.2rem 3rem 2.2rem;
+        max-width: 1680px;
+        padding: 1.35rem 2.15rem 3.2rem 2.15rem;
         overflow: visible;
     }
 
-    /* Sidebar */
+    /* Graphite navigation rail */
     [data-testid="stSidebar"] {
-        background: #102438;
-        border-right: 1px solid #29465E;
+        background: #1C2030;
+        border-right: 1px solid #353B52;
     }
     [data-testid="stSidebar"] > div:first-child {
-        background: #102438;
+        background: #1C2030;
         height: 100vh;
         overflow-y: auto !important;
         overflow-x: hidden !important;
         scrollbar-width: thin;
-        scrollbar-color: #C6A15B #1A354B;
+        scrollbar-color: #8B78D6 #30364B;
     }
-    [data-testid="stSidebar"] * {
-        color: #F4F7FA;
-    }
-    [data-testid="stSidebar"] [data-baseweb="select"] * {
-        color: #17324D;
-    }
+    [data-testid="stSidebar"] * { color: #F5F4FA; }
+    [data-testid="stSidebar"] [data-baseweb="select"] * { color: #252A3A; }
     [data-testid="stSidebar"] [data-testid="stFileUploader"] {
-        background: rgba(255,255,255,0.06);
-        border: 1px solid rgba(255,255,255,0.18);
-        border-radius: 10px;
-        padding: 8px;
+        background: rgba(255,255,255,0.055);
+        border: 1px solid rgba(255,255,255,0.17);
+        border-radius: 12px;
+        padding: 9px;
     }
     [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
     [data-testid="stSidebar"] label {
-        color: #DCE6EE;
+        color: #D8D9E5;
+    }
+    [data-testid="stSidebar"] [role="radiogroup"] label {
+        border-radius: 8px;
+        padding: 5px 8px;
+        margin: 2px 0;
+    }
+    [data-testid="stSidebar"] [role="radiogroup"] label:hover {
+        background: rgba(139,120,214,0.16);
     }
 
-    /* Clear, always distinguishable scrollbars */
-    html {
+    /* Visible page and sidebar scrollbars */
+    html, body, [data-testid="stAppViewContainer"] {
         scrollbar-width: thin;
-        scrollbar-color: #238477 #DCE5ED;
+        scrollbar-color: #8B78D6 #E3E3EC;
         scroll-behavior: smooth;
     }
-    body, [data-testid="stAppViewContainer"] {
-        overflow-y: auto;
-        scrollbar-width: thin;
-        scrollbar-color: #238477 #DCE5ED;
-    }
-    ::-webkit-scrollbar {
-        width: 13px;
-        height: 13px;
-    }
+    ::-webkit-scrollbar { width: 13px; height: 13px; }
     ::-webkit-scrollbar-track {
-        background: #DCE5ED;
+        background: #E3E3EC;
         border-radius: 10px;
     }
     ::-webkit-scrollbar-thumb {
-        background: #238477;
-        border: 3px solid #DCE5ED;
+        background: #8B78D6;
+        border: 3px solid #E3E3EC;
         border-radius: 10px;
-        min-height: 38px;
+        min-height: 40px;
     }
-    ::-webkit-scrollbar-thumb:hover {
-        background: #C6A15B;
-    }
-    [data-testid="stSidebar"] ::-webkit-scrollbar-track {
-        background: #1A354B;
-    }
+    ::-webkit-scrollbar-thumb:hover { background: #4263EB; }
+    [data-testid="stSidebar"] ::-webkit-scrollbar-track { background: #30364B; }
     [data-testid="stSidebar"] ::-webkit-scrollbar-thumb {
-        background: #C6A15B;
-        border: 3px solid #1A354B;
+        background: #A99BEA;
+        border: 3px solid #30364B;
         border-radius: 10px;
     }
-    [data-testid="stSidebar"] ::-webkit-scrollbar-thumb:hover {
-        background: #E2C78F;
-    }
+    [data-testid="stSidebar"] ::-webkit-scrollbar-thumb:hover { background: #F06B5D; }
 
-    /* Typography */
+    /* Typography and section hierarchy */
     h1, h2, h3, h4 {
-        color: #17324D;
-        letter-spacing: -0.02em;
+        color: #252A3A;
+        letter-spacing: -0.025em;
     }
-    p, li {
-        color: #34495E;
-        line-height: 1.55;
+    h1 { font-weight: 780 !important; }
+    h2, h3 { font-weight: 700 !important; }
+    p, li { color: #42495E; line-height: 1.58; }
+    [data-testid="stCaptionContainer"] {
+        color: #73798C;
+        font-size: 0.88rem;
     }
 
-    /* KPI cards */
+    /* KPI tiles */
     [data-testid="stMetric"] {
         background: #FFFFFF;
-        border: 1px solid #DCE5ED;
-        border-top: 4px solid #C6A15B;
-        border-radius: 13px;
+        border: 1px solid #E3E3EC;
+        border-top: 4px solid #4263EB;
+        border-radius: 15px;
         padding: 17px 19px;
-        box-shadow: 0 5px 18px rgba(23,50,77,0.07);
+        box-shadow: 0 7px 22px rgba(37,42,58,0.055);
         min-height: 112px;
     }
     [data-testid="stMetricLabel"] {
-        color: #63778A;
-        font-weight: 600;
+        color: #687087;
+        font-weight: 650;
     }
     [data-testid="stMetricValue"] {
-        color: #17324D;
-        font-weight: 750;
+        color: #252A3A;
+        font-weight: 780;
     }
 
-    /* Charts, tables and separators */
+    /* Plotly panels and data tables */
     div[data-testid="stPlotlyChart"] {
         background: #FFFFFF;
-        border: 1px solid #DCE5ED;
-        border-radius: 13px;
-        padding: 8px;
-        box-shadow: 0 4px 16px rgba(23,50,77,0.045);
+        border: 1px solid #E3E3EC;
+        border-radius: 15px;
+        padding: 9px;
+        box-shadow: 0 6px 20px rgba(37,42,58,0.045);
         max-width: 100%;
     }
-    [data-testid="stDataFrame"],
-    [data-testid="stTable"] {
-        border: 1px solid #DCE5ED;
-        border-radius: 10px;
+    [data-testid="stDataFrame"], [data-testid="stTable"] {
+        border: 1px solid #E3E3EC;
+        border-radius: 12px;
         max-width: 100%;
+        background: #FFFFFF;
     }
-    hr {
-        border-color: #D7E1E9;
-        margin-top: 1.4rem;
-        margin-bottom: 1.4rem;
-    }
+    hr { border-color: #E0DFE9; margin: 1.45rem 0; }
     button[kind="secondary"], .stDownloadButton button {
-        border-radius: 9px;
+        border-radius: 10px;
+        border: 1px solid #D7D8E5;
+    }
+    .stButton button[kind="primary"] {
+        background: #4263EB;
+        border-color: #4263EB;
+    }
+    [data-testid="stHorizontalBlock"], [data-testid="column"] {
+        min-width: 0;
     }
 
-    /* Keep wide tables and charts inside the page instead of clipping them */
-    [data-testid="stHorizontalBlock"] {
-        min-width: 0;
-    }
-    [data-testid="column"] {
-        min-width: 0;
-    }
+    /* Streamlit alerts: calm, high-contrast academic presentation */
+    [data-testid="stAlert"] { border-radius: 12px; }
     </style>
     """,
     unsafe_allow_html=True
@@ -298,10 +299,14 @@ def prepare_data(raw):
 # Prefer the uploaded file, otherwise read a CSV stored beside app.py.
 st.sidebar.markdown(
     f"""
-    <div style="padding:10px 0 8px 0;">
-      <h1 style="color:white;margin-bottom:0;">Retail Insights</h1>
-      <p style="color:#C8D9CE;">Sales &amp; Profitability Analytics</p>
-      <hr style="border-color:#55796A;">
+    <div style="padding:12px 0 10px 0;">
+      <div style="font-size:11px;letter-spacing:2px;font-weight:800;color:#A99BEA;">
+        BITS DIGITAL · 2026
+      </div>
+      <h1 style="color:#FFFFFF;font-size:27px;margin:5px 0 2px 0;">RetailScope</h1>
+      <p style="color:#C9CBDA;font-size:13px;margin:0;">Performance &amp; Decision Analytics</p>
+      <div style="height:3px;background:linear-gradient(90deg,#4263EB,#F06B5D,#8B78D6);
+      border-radius:5px;margin-top:16px;"></div>
     </div>
     """,
     unsafe_allow_html=True
@@ -356,32 +361,32 @@ def pct(value):
     return f"{value:.2f}%" if pd.notna(value) else "N/A"
 
 def chart_style(fig, height=365):
-    """Consistent executive style for readable charts and projector display."""
+    """Unified chart styling with high contrast for classroom and projector viewing."""
     fig.update_layout(
         template="plotly_white",
         height=height,
-        font=dict(family="Aptos, Arial, sans-serif", size=12, color="#34495E"),
+        font=dict(family="Aptos, Arial, sans-serif", size=12, color="#42495E"),
         title=dict(x=0.035, xanchor="left",
-                   font=dict(size=15, color="#17324D")),
-        margin=dict(l=48, r=28, t=62, b=52),
+                   font=dict(size=15, color="#252A3A")),
+        margin=dict(l=48, r=30, t=62, b=52),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0.02,
-                    bgcolor="rgba(255,255,255,0.72)",
-                    font=dict(size=11, color="#526579")),
+                    bgcolor="rgba(245,244,248,0.85)",
+                    font=dict(size=11, color="#51586D")),
         colorway=PALETTE,
-        hoverlabel=dict(bgcolor="#102438", bordercolor="#102438",
+        hoverlabel=dict(bgcolor="#252A3A", bordercolor="#252A3A",
                         font=dict(color="#FFFFFF", size=12)),
         paper_bgcolor="#FFFFFF",
         plot_bgcolor="#FFFFFF",
-        bargap=0.28,
+        bargap=0.30,
         uniformtext_minsize=9,
         uniformtext_mode="hide"
     )
-    fig.update_xaxes(showgrid=False, zeroline=False, linecolor="#DCE5ED",
-                     tickfont=dict(color="#526579", size=10),
-                     title_font=dict(color="#34495E", size=11))
-    fig.update_yaxes(gridcolor="#E8EEF3", gridwidth=1, zeroline=False,
-                     tickfont=dict(color="#526579", size=10),
-                     title_font=dict(color="#34495E", size=11))
+    fig.update_xaxes(showgrid=False, zeroline=False, linecolor="#DCDCE7",
+                     tickfont=dict(color="#626A80", size=10),
+                     title_font=dict(color="#42495E", size=11))
+    fig.update_yaxes(gridcolor="#ECEBF2", gridwidth=1, zeroline=False,
+                     tickfont=dict(color="#626A80", size=10),
+                     title_font=dict(color="#42495E", size=11))
     return fig
 
 def show_kpis(data):
@@ -427,12 +432,12 @@ def safe_group(data, group_col):
 
 st.sidebar.subheader("Navigation")
 pages = [
-    "Executive Overview",
-    "Sales & Seasonality",
-    "Regional Analysis",
-    "Product Portfolio",
-    "Discount Strategy",
-    "Strategic Recommendations"
+    "Performance Pulse",
+    "Growth & Seasonality",
+    "Regional Scorecard",
+    "Portfolio Mix",
+    "Promotion Economics",
+    "Decisions & Action Plan"
 ]
 page = st.sidebar.radio("Choose a section", pages, label_visibility="collapsed")
 
@@ -502,22 +507,39 @@ st.sidebar.caption("BITS Pilani Digital | Assignment 1")
 st.markdown(
     """
     <div style="
-      background:linear-gradient(118deg,#102438 0%,#173F5B 58%,#176C68 100%);
-      padding:30px 34px;
-      border-bottom:5px solid #C6A15B;
-      border-radius:0 0 14px 14px;
-      color:white;
-      margin-bottom:24px;">
-      <p style="color:#E6C98F;font-size:12px;font-weight:700;letter-spacing:2px;">
-        DATA VISUALIZATION & STORYTELLING · 2024–2026
-      </p>
-      <h1 style="color:white;font-size:38px;margin:0;">Retail Sales &amp; Profitability Insights</h1>
-      <h3 style="color:white;font-weight:400;margin-top:8px;">
-        Understanding Sales, Profitability & Business Performance
-      </h3>
-      <p style="color:#E2ECF2;margin-bottom:0;">
-        An interactive analysis of the cleaned retail dataset
-      </p>
+      background:linear-gradient(112deg,#252A3A 0%,#343B59 56%,#514B79 100%);
+      padding:30px 34px 27px 34px;
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,0.10);
+      box-shadow:0 12px 30px rgba(37,42,58,0.13);
+      color:#FFFFFF;
+      margin-bottom:20px;
+      position:relative;
+      overflow:hidden;">
+      <div style="font-size:11px;color:#C7BEF1;font-weight:800;letter-spacing:2.3px;">
+        DATA VISUALIZATION &amp; STORYTELLING · 2024–2026
+      </div>
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;">
+        <div>
+          <h1 style="color:#FFFFFF;font-size:39px;line-height:1.12;margin:10px 0 7px 0;">
+            RetailScope
+          </h1>
+          <div style="color:#F4F1FF;font-size:18px;font-weight:550;">
+            From retail performance to better business decisions
+          </div>
+          <p style="color:#D7D8E6;margin:10px 0 0 0;">
+            An interactive review of sales, profitability, product mix and promotional effectiveness
+          </p>
+        </div>
+        <div style="background:rgba(255,255,255,0.10);border:1px solid rgba(255,255,255,0.20);
+        border-radius:13px;padding:13px 17px;min-width:160px;">
+          <div style="font-size:10px;color:#C7BEF1;letter-spacing:1.5px;font-weight:800;">ANALYSIS WINDOW</div>
+          <div style="font-size:23px;font-weight:750;color:#FFFFFF;margin-top:4px;">2024 — 2026</div>
+          <div style="font-size:11px;color:#D7D8E6;">Retail transaction dataset</div>
+        </div>
+      </div>
+      <div style="height:4px;background:linear-gradient(90deg,#4263EB 0%,#F06B5D 52%,#A99BEA 100%);
+      border-radius:5px;margin-top:22px;"></div>
     </div>
     """,
     unsafe_allow_html=True
@@ -547,8 +569,8 @@ if filtered.empty:
 # PAGE 1 - EXECUTIVE OVERVIEW
 # ============================================================
 
-if page == "Executive Overview":
-    st.title("Executive Overview")
+if page == "Performance Pulse":
+    st.title("Performance Pulse")
     st.caption("A decision-focused snapshot of revenue, profitability, regional performance and product contribution.")
     show_kpis(filtered)
 
@@ -633,10 +655,10 @@ if page == "Executive Overview":
     for col, (heading, message) in zip(st.columns(3, gap="medium"), insight_cards):
         with col:
             st.markdown(
-                f"""<div style="background:#EAF1F8;border-left:4px solid #238477;
+                f"""<div style="background:#F0EDFA;border-left:4px solid #4263EB;
                 border-radius:10px;padding:16px 17px;min-height:112px;">
-                <div style="font-size:12px;font-weight:700;color:#176C68;">{heading}</div>
-                <div style="font-size:13px;color:#34495E;margin-top:9px;line-height:1.55;">{message}</div>
+                <div style="font-size:12px;font-weight:700;color:#514B79;">{heading}</div>
+                <div style="font-size:13px;color:#42495E;margin-top:9px;line-height:1.55;">{message}</div>
                 </div>""",
                 unsafe_allow_html=True
             )
@@ -661,8 +683,8 @@ if page == "Executive Overview":
 # PAGE 2 - SALES & SEASONALITY
 # ============================================================
 
-elif page == "Sales & Seasonality":
-    st.title("Sales & Seasonality")
+elif page == "Growth & Seasonality":
+    st.title("Growth & Seasonality")
     st.caption("How have sales evolved from 2024 to 2026, and which months show stronger or weaker demand?")
     show_kpis(filtered)
 
@@ -747,8 +769,8 @@ elif page == "Sales & Seasonality":
 # PAGE 3 - REGIONAL ANALYSIS
 # ============================================================
 
-elif page == "Regional Analysis":
-    st.title("Regional Sales & Profitability")
+elif page == "Regional Scorecard":
+    st.title("Regional Scorecard")
     st.caption("Which regions generate revenue, and which convert that revenue into profit most efficiently?")
     show_kpis(filtered)
 
@@ -796,8 +818,8 @@ elif page == "Regional Analysis":
 # PAGE 4 - PRODUCT PORTFOLIO
 # ============================================================
 
-elif page == "Product Portfolio":
-    st.title("Product Portfolio")
+elif page == "Portfolio Mix":
+    st.title("Portfolio Mix")
     st.caption("Which product groups contribute most to revenue and profit, and where are the portfolio gaps?")
     show_kpis(filtered)
 
@@ -858,8 +880,8 @@ elif page == "Product Portfolio":
 # PAGE 5 - DISCOUNT STRATEGY
 # ============================================================
 
-elif page == "Discount Strategy":
-    st.title("Discount Strategy & Profitability")
+elif page == "Promotion Economics":
+    st.title("Promotion Economics")
     st.caption("Do higher discounts correspond with lower margins or a greater share of loss-making transactions?")
     show_kpis(filtered)
 
@@ -953,8 +975,8 @@ elif page == "Discount Strategy":
 # PAGE 6 - STORYTELLING & RECOMMENDATIONS
 # ============================================================
 
-elif page == "Strategic Recommendations":
-    st.title("Business Insights & Strategic Recommendations")
+elif page == "Decisions & Action Plan":
+    st.title("Decisions & Action Plan")
     st.caption("What should management prioritise based on the strongest evidence in the selected data?")
     show_kpis(filtered)
 
